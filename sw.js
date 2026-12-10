@@ -1,8 +1,9 @@
 /* 场景贴纸工坊 Service Worker —— 离线可用 */
-const CACHE = 'sticker-studio-v1';
+const CACHE = 'sticker-studio-v2';
 const ASSETS = [
   './',
   './index.html',
+  './progress.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -160,6 +160,7 @@
     <div class="sub">Scene Sticker Studio · 打造属于你的角色</div>
   </div>
   <div class="spacer"></div>
+  <a class="btn ghost" href="./progress.html" style="text-decoration:none;display:inline-flex;align-items:center">📋 开发进度</a>
   <button class="btn ghost" id="btnRandom">🎲 随机搭配</button>
   <button class="btn main" id="btnDownload">⬇ 下载图片</button>
 </header>
@@ -200,6 +201,9 @@
   <main class="stage">
     <div class="board-wrap">
       <svg id="board" viewBox="0 0 720 960" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="chHair"><rect x="95" y="52" width="210" height="190" rx="90"/></clipPath>
+        </defs>
         <g id="sceneLayer"></g>
         <g id="charLayer"></g>
         <g id="stickerLayer"></g>
@@ -438,232 +442,240 @@ const SCENES = {
 };
 
 /* ============================================================
-   2) 人物基础身体（200x420 坐标）
+   2) 人物基础身体（400x640 坐标 · 块状立体风格）
    ============================================================ */
 function bodySVG(){
   const skin = state.skin;
-  const dark = 'rgba(0,0,0,.06)';
+  const hi = 'rgba(255,255,255,.16)';
+  const sh = 'rgba(0,0,0,.10)';
   return `
   <g id="bodyGroup">
+    <!-- 地面阴影 -->
+    <ellipse cx="200" cy="608" rx="122" ry="16" fill="rgba(90,70,140,.12)"/>
+    <!-- 脖子（圆柱） -->
+    <rect x="176" y="222" width="48" height="66" rx="20" fill="${skin}"/>
+    <rect x="176" y="222" width="48" height="66" rx="20" fill="${sh}"/>
     <!-- 腿 -->
-    <rect x="84" y="222" width="15" height="118" rx="7" fill="${skin}"/>
-    <rect x="101" y="222" width="15" height="118" rx="7" fill="${skin}"/>
+    <rect x="148" y="446" width="48" height="128" rx="16" fill="${skin}"/>
+    <rect x="204" y="446" width="48" height="128" rx="16" fill="${skin}"/>
+    <rect x="153" y="454" width="12" height="110" rx="6" fill="${hi}"/>
+    <rect x="209" y="454" width="12" height="110" rx="6" fill="${hi}"/>
     <!-- 脚 -->
-    <ellipse cx="90" cy="344" rx="13" ry="9" fill="${skin}"/>
-    <ellipse cx="110" cy="344" rx="13" ry="9" fill="${skin}"/>
-    <!-- 腿阴影 -->
-    <rect x="84" y="222" width="15" height="118" rx="7" fill="${dark}"/>
-    <rect x="101" y="222" width="15" height="118" rx="7" fill="${dark}"/>
+    <ellipse cx="172" cy="576" rx="30" ry="15" fill="${skin}"/>
+    <ellipse cx="228" cy="576" rx="30" ry="15" fill="${skin}"/>
+    <!-- 躯干（方块） -->
+    <path d="M128,296 Q128,280 148,280 L252,280 Q272,280 272,296 L266,444 Q265,462 250,462 L150,462 Q135,462 134,444 Z" fill="${skin}"/>
+    <path d="M148,292 L174,292 L170,456 L152,456 Z" fill="${hi}"/>
     <!-- 手臂 -->
-    <rect x="52" y="120" width="16" height="100" rx="8" fill="${skin}"/>
-    <rect x="132" y="120" width="16" height="100" rx="8" fill="${skin}"/>
+    <rect x="94" y="294" width="36" height="152" rx="18" fill="${skin}"/>
+    <rect x="270" y="294" width="36" height="152" rx="18" fill="${skin}"/>
     <!-- 手 -->
-    <circle cx="60" cy="222" r="10" fill="${skin}"/>
-    <circle cx="140" cy="222" r="10" fill="${skin}"/>
-    <!-- 躯干 -->
-    <path d="M70 120 Q70 108 82 108 L118 108 Q130 108 130 120 L130 220 Q130 230 120 230 L80 230 Q70 230 70 220 Z" fill="${skin}"/>
-    <!-- 脖子 -->
-    <rect x="90" y="96" width="20" height="20" fill="${skin}"/>
-    <!-- 头 -->
-    <ellipse cx="100" cy="70" rx="32" ry="35" fill="${skin}"/>
-    <!-- 耳朵 -->
-    <circle cx="69" cy="72" r="7" fill="${skin}"/>
-    <circle cx="131" cy="72" r="7" fill="${skin}"/>
+    <circle cx="112" cy="446" r="19" fill="${skin}"/>
+    <circle cx="288" cy="446" r="19" fill="${skin}"/>
+    <!-- 头（大圆头） -->
+    <rect x="95" y="52" width="210" height="190" rx="90" fill="${skin}"/>
+    <ellipse cx="140" cy="120" rx="40" ry="58" fill="${hi}"/>
     ${faceSVG()}
   </g>`;
 }
 
 function faceSVG(){
-  const eye = '#2b2350';
-  let eyes = `<circle cx="88" cy="70" r="4.2" fill="${eye}"/><circle cx="112" cy="70" r="4.2" fill="${eye}"/>
-              <circle cx="89.5" cy="68.5" r="1.4" fill="#fff"/><circle cx="113.5" cy="68.5" r="1.4" fill="#fff"/>`;
+  const eye = '#1f1a33';
+  let eyes = `<circle cx="148" cy="152" r="27" fill="${eye}"/><circle cx="252" cy="152" r="27" fill="${eye}"/>
+              <circle cx="158" cy="141" r="8" fill="#fff"/><circle cx="262" cy="141" r="8" fill="#fff"/>`;
   let mouth = '';
   let extra = '';
   if(state.face === 'smile'){
-    mouth = `<path d="M91 84 Q100 92 109 84" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    extra = `<circle cx="78" cy="80" r="5" fill="#ff9eb5" opacity=".5"/><circle cx="122" cy="80" r="5" fill="#ff9eb5" opacity=".5"/>`;
+    mouth = `<path d="M184 204 Q200 220 216 204" stroke="#c0392b" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    extra = `<circle cx="120" cy="186" r="12" fill="#ff9eb5" opacity=".45"/><circle cx="280" cy="186" r="12" fill="#ff9eb5" opacity=".45"/>`;
   } else if(state.face === 'happy'){
-    eyes = `<path d="M82 72 Q88 64 94 72" stroke="${eye}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-            <path d="M106 72 Q112 64 118 72" stroke="${eye}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
-    mouth = `<path d="M90 82 Q100 96 110 82 Z" fill="#c0392b" stroke="#c0392b" stroke-width="2" stroke-linejoin="round"/>`;
-    extra = `<circle cx="76" cy="80" r="6" fill="#ff9eb5" opacity=".55"/><circle cx="124" cy="80" r="6" fill="#ff9eb5" opacity=".55"/>`;
+    eyes = `<path d="M126 158 Q148 130 170 158" stroke="${eye}" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M230 158 Q252 130 274 158" stroke="${eye}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    mouth = `<path d="M180 200 Q200 230 220 200 Z" fill="#c0392b"/>`;
+    extra = `<circle cx="116" cy="188" r="13" fill="#ff9eb5" opacity=".5"/><circle cx="284" cy="188" r="13" fill="#ff9eb5" opacity=".5"/>`;
   } else if(state.face === 'cool'){
-    eyes = `<rect x="80" y="66" width="16" height="9" rx="3" fill="#22304a"/>
-            <rect x="104" y="66" width="16" height="9" rx="3" fill="#22304a"/>
-            <rect x="94" y="68" width="12" height="4" fill="#22304a"/>`;
-    mouth = `<path d="M92 86 Q100 82 108 86" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    eyes = `<rect x="116" y="138" width="64" height="28" rx="9" fill="${eye}"/>
+            <rect x="220" y="138" width="64" height="28" rx="9" fill="${eye}"/>
+            <rect x="176" y="146" width="48" height="11" fill="${eye}"/>`;
+    mouth = `<path d="M184 208 Q200 198 216 208" stroke="#c0392b" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   } else if(state.face === 'love'){
-    eyes = `<path d="M88 62 c-4 -4 -10 -1 -10 4 c0 4 10 10 10 10 c0 0 10 -6 10 -10 c0 -5 -6 -8 -10 -4 Z" fill="#e5405e" transform="translate(-8,2) scale(0.85)"/>
-            <path d="M88 62 c-4 -4 -10 -1 -10 4 c0 4 10 10 10 10 c0 0 10 -6 10 -10 c0 -5 -6 -8 -10 -4 Z" fill="#e5405e" transform="translate(16,2) scale(0.85)"/>`;
-    mouth = `<path d="M92 84 Q100 92 108 84" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    eyes = `<path d="M0 -16 C-12 -30 -34 -22 -34 -4 C-34 12 0 34 0 34 C0 34 34 12 34 -4 C34 -22 12 -30 0 -16 Z" fill="#e5405e" transform="translate(148,148)"/>
+            <path d="M0 -16 C-12 -30 -34 -22 -34 -4 C-34 12 0 34 0 34 C0 34 34 12 34 -4 C34 -22 12 -30 0 -16 Z" fill="#e5405e" transform="translate(252,148)"/>`;
+    mouth = `<path d="M184 204 Q200 218 216 204" stroke="#c0392b" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   }
   return `<g>${eyes}${mouth}${extra}</g>`;
 }
 
-/* ---------------- 发型 ---------------- */
+/* ---------------- 发型（配大头比例） ---------------- */
 function hairSVG(){
   const c = state.hairColor;
   if(state.hair === 'none') return '';
+  const cap = `<rect x="88" y="38" width="224" height="92" fill="${c}"/>
+    <path d="M100,112 Q150,138 200,120 Q250,138 300,112 L300,92 L100,92 Z" fill="${c}"/>
+    <ellipse cx="152" cy="86" rx="48" ry="24" fill="rgba(255,255,255,.14)"/>`;
+  const clipped = inner => `<g clip-path="url(#chHair)">${inner}</g>`;
   if(state.hair === 'short')
-    return `<path d="M66 66 Q66 30 100 30 Q134 30 134 66 Q134 50 120 48 Q100 58 80 48 Q66 50 66 66 Z" fill="${c}"/>`;
+    return clipped(cap);
   if(state.hair === 'long')
-    return `<path d="M64 70 Q64 28 100 28 Q136 28 136 70 L136 130 Q126 120 124 90 L124 60 Q100 74 76 60 L76 90 Q74 120 64 130 Z" fill="${c}"/>`;
+    return clipped(cap)+`
+      <rect x="76" y="118" width="44" height="176" rx="22" fill="${c}"/>
+      <rect x="280" y="118" width="44" height="176" rx="22" fill="${c}"/>`;
   if(state.hair === 'ponytail')
-    return `<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${c}"/>
-            <circle cx="140" cy="66" r="16" fill="${c}"/>
-            <path d="M138 78 Q160 110 146 140 Q136 110 130 86 Z" fill="${c}"/>`;
+    return clipped(cap)+`<circle cx="304" cy="118" r="30" fill="${c}"/>
+      <path d="M300,140 Q344,204 312,258 Q288,204 276,150 Z" fill="${c}"/>`;
   if(state.hair === 'curly')
     return `<g fill="${c}">
-      <circle cx="72" cy="52" r="16"/><circle cx="90" cy="40" r="16"/><circle cx="110" cy="40" r="16"/>
-      <circle cx="128" cy="52" r="16"/><circle cx="66" cy="70" r="14"/><circle cx="134" cy="70" r="14"/>
-    </g>`;
+      <circle cx="120" cy="88" r="32"/><circle cx="168" cy="66" r="32"/><circle cx="232" cy="66" r="32"/>
+      <circle cx="280" cy="88" r="32"/><circle cx="96" cy="122" r="28"/><circle cx="304" cy="122" r="28"/>
+      <circle cx="200" cy="58" r="34"/></g>`;
   if(state.hair === 'bun')
-    return `<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${c}"/>
-            <circle cx="100" cy="22" r="15" fill="${c}"/>`;
+    return clipped(cap)+`<circle cx="200" cy="36" r="32" fill="${c}"/>`;
   return '';
 }
 
 /* ============================================================
-   3) 服装（200x420 坐标，覆盖身体）
+   3) 服装（400x640 坐标，覆盖身体）
    ============================================================ */
 const TOP = {
   tshirt:{name:'T恤', seasons:['spring','summer','autumn'], draw:c=>`
-    <path d="M78 110 Q100 124 122 110 L130 118 L130 206 Q130 216 120 216 L80 216 Q70 216 70 206 L70 118 Z" fill="${c}"/>
-    <rect x="49" y="116" width="23" height="40" rx="11" fill="${c}"/>
-    <rect x="128" y="116" width="23" height="40" rx="11" fill="${c}"/>`},
+    <path d="M126 300 Q136 280 158 280 Q200 302 242 280 Q264 280 274 300 L276 452 Q200 470 124 452 Z" fill="${c}"/>
+    <rect x="88" y="288" width="48" height="72" rx="18" fill="${c}"/>
+    <rect x="264" y="288" width="48" height="72" rx="18" fill="${c}"/>`},
   sweater:{name:'毛衣', seasons:['autumn','winter'], draw:c=>`
-    <path d="M78 110 Q100 122 122 110 L132 118 L132 220 L68 220 L68 118 Z" fill="${c}"/>
-    <rect x="47" y="116" width="23" height="104" rx="11" fill="${c}"/>
-    <rect x="130" y="116" width="23" height="104" rx="11" fill="${c}"/>
-    <line x1="70" y1="130" x2="130" y2="130" stroke="rgba(0,0,0,.08)" stroke-width="3"/>`},
+    <path d="M124 300 Q132 278 156 278 Q200 300 244 278 Q268 278 276 300 L278 468 Q200 486 122 468 Z" fill="${c}"/>
+    <rect x="88" y="288" width="48" height="164" rx="20" fill="${c}"/>
+    <rect x="264" y="288" width="48" height="164" rx="20" fill="${c}"/>
+    <line x1="126" y1="332" x2="274" y2="332" stroke="rgba(0,0,0,.08)" stroke-width="4"/>`},
   jacket:{name:'外套', seasons:['autumn','winter'], draw:c=>`
-    <path d="M78 110 Q100 122 122 110 L134 120 L134 224 L66 224 L66 120 Z" fill="${c}"/>
-    <rect x="45" y="116" width="23" height="106" rx="11" fill="${c}"/>
-    <rect x="132" y="116" width="23" height="106" rx="11" fill="${c}"/>
-    <path d="M86 110 L100 150 L114 110" fill="rgba(255,255,255,.5)"/>
-    <line x1="100" y1="120" x2="100" y2="222" stroke="rgba(0,0,0,.2)" stroke-width="3" stroke-dasharray="5 5"/>`},
+    <path d="M122 300 Q132 276 156 276 Q200 302 244 276 Q268 276 278 300 L280 472 Q200 490 120 472 Z" fill="${c}"/>
+    <rect x="86" y="288" width="48" height="164" rx="20" fill="${c}"/>
+    <rect x="266" y="288" width="48" height="164" rx="20" fill="${c}"/>
+    <path d="M172 278 L200 342 L228 278" fill="rgba(255,255,255,.45)"/>
+    <line x1="200" y1="300" x2="200" y2="470" stroke="rgba(0,0,0,.2)" stroke-width="3" stroke-dasharray="6 6"/>`},
   hoodie:{name:'卫衣', seasons:['autumn','winter'], draw:c=>`
-    <path d="M64 120 Q60 78 100 78 Q140 78 136 120 Q120 104 100 104 Q80 104 64 120 Z" fill="${c}" opacity=".85"/>
-    <path d="M78 110 Q100 122 122 110 L132 118 L132 220 L68 220 L68 118 Z" fill="${c}"/>
-    <rect x="47" y="116" width="23" height="104" rx="11" fill="${c}"/>
-    <rect x="130" y="116" width="23" height="104" rx="11" fill="${c}"/>
-    <path d="M92 108 L92 140 M108 108 L108 140" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`},
+    <path d="M150 296 Q150 246 200 246 Q250 246 250 296 Q200 314 150 296 Z" fill="${c}" opacity=".9"/>
+    <path d="M124 300 Q134 278 158 278 Q200 300 242 278 Q266 278 276 300 L278 466 Q200 484 122 466 Z" fill="${c}"/>
+    <rect x="88" y="288" width="48" height="164" rx="20" fill="${c}"/>
+    <rect x="264" y="288" width="48" height="164" rx="20" fill="${c}"/>
+    <path d="M184 300 L184 352 M216 300 L216 352" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`},
   dress:{name:'连衣裙', seasons:['spring','summer'], draw:c=>`
-    <path d="M78 110 Q100 122 122 110 L130 118 L128 180 Q156 250 142 300 Q100 322 58 300 Q44 250 72 180 L70 118 Z" fill="${c}"/>
-    <rect x="49" y="116" width="23" height="36" rx="11" fill="${c}"/>
-    <rect x="128" y="116" width="23" height="36" rx="11" fill="${c}"/>
-    <line x1="100" y1="150" x2="100" y2="300" stroke="rgba(255,255,255,.35)" stroke-width="3"/>`},
+    <path d="M126 298 Q136 280 158 280 Q200 300 242 280 Q264 280 274 298 L276 384 Q326 440 306 512 Q200 546 94 512 Q74 440 124 384 Z" fill="${c}"/>
+    <rect x="88" y="288" width="46" height="66" rx="16" fill="${c}"/>
+    <rect x="266" y="288" width="46" height="66" rx="16" fill="${c}"/>
+    <line x1="200" y1="330" x2="200" y2="516" stroke="rgba(255,255,255,.35)" stroke-width="4"/>`},
   raincoat:{name:'雨衣', seasons:['spring','autumn'], draw:c=>`
-    <path d="M78 108 Q100 122 122 108 L134 118 L138 230 L62 230 L66 118 Z" fill="${c}"/>
-    <rect x="45" y="116" width="23" height="108" rx="11" fill="${c}"/>
-    <rect x="132" y="116" width="23" height="108" rx="11" fill="${c}"/>
-    <circle cx="100" cy="132" r="4" fill="#fff"/><circle cx="100" cy="160" r="4" fill="#fff"/><circle cx="100" cy="188" r="4" fill="#fff"/>`},
+    <path d="M124 298 Q134 276 156 276 Q200 300 244 276 Q266 276 278 298 L282 480 Q200 500 118 480 Z" fill="${c}"/>
+    <rect x="86" y="288" width="48" height="168" rx="20" fill="${c}"/>
+    <rect x="266" y="288" width="48" height="168" rx="20" fill="${c}"/>
+    <circle cx="200" cy="330" r="5" fill="#fff"/><circle cx="200" cy="372" r="5" fill="#fff"/><circle cx="200" cy="414" r="5" fill="#fff"/>`},
 };
 
 const BOTTOM = {
   jeans:{name:'牛仔裤', seasons:['autumn','winter','spring'], draw:c=>`
-    <path d="M70 198 Q100 208 130 198 L126 300 L110 300 L102 232 L98 232 L90 300 L74 300 Z" fill="${c}"/>
-    <line x1="100" y1="204" x2="100" y2="228" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`},
+    <path d="M126 442 L274 442 L268 578 L202 578 L200 486 L198 578 L132 578 Z" fill="${c}"/>
+    <line x1="200" y1="452" x2="200" y2="486" stroke="rgba(0,0,0,.18)" stroke-width="3"/>`},
   shorts:{name:'短裤', seasons:['summer','spring'], draw:c=>`
-    <path d="M70 198 Q100 208 130 198 L128 244 L108 244 L104 224 L96 224 L92 244 L72 244 Z" fill="${c}"/>`},
+    <path d="M126 442 L274 442 L268 512 L202 512 L200 486 L198 512 L132 512 Z" fill="${c}"/>`},
   longpants:{name:'长裤', seasons:['autumn','winter'], draw:c=>`
-    <path d="M70 198 Q100 208 130 198 L128 344 L108 344 L100 230 L100 230 L92 344 L72 344 Z" fill="${c}"/>`},
+    <path d="M126 442 L274 442 L268 580 L202 580 L200 486 L198 580 L132 580 Z" fill="${c}"/>
+    <line x1="152" y1="470" x2="152" y2="574" stroke="rgba(255,255,255,.12)" stroke-width="4"/>
+    <line x1="248" y1="470" x2="248" y2="574" stroke="rgba(255,255,255,.12)" stroke-width="4"/>`},
   skirt:{name:'半身裙', seasons:['spring','summer'], draw:c=>`
-    <path d="M70 198 Q100 208 130 198 L148 292 Q100 312 52 292 Z" fill="${c}"/>
-    <line x1="70" y1="212" x2="130" y2="212" stroke="rgba(0,0,0,.12)" stroke-width="3"/>`},
+    <path d="M126 442 Q200 462 274 442 L314 546 Q200 580 86 546 Z" fill="${c}"/>
+    <line x1="130" y1="462" x2="270" y2="462" stroke="rgba(0,0,0,.12)" stroke-width="4"/>`},
   leggings:{name:'打底裤', seasons:['autumn','winter'], draw:c=>`
-    <path d="M72 200 Q100 210 128 200 L120 348 L106 348 L100 240 L94 348 L80 348 Z" fill="${c}"/>`},
+    <path d="M134 444 Q200 462 266 444 L258 580 L206 580 L200 496 L194 580 L142 580 Z" fill="${c}" opacity=".95"/>`},
 };
 
 const SHOES = {
   sneakers:{name:'运动鞋', seasons:['spring','summer','autumn'], draw:c=>`
-    <rect x="74" y="334" width="32" height="20" rx="9" fill="${c}"/>
-    <rect x="94" y="334" width="32" height="20" rx="9" fill="${c}"/>
-    <rect x="74" y="348" width="32" height="7" rx="3" fill="#fff"/>
-    <rect x="94" y="348" width="32" height="7" rx="3" fill="#fff"/>`},
+    <rect x="142" y="554" width="58" height="32" rx="14" fill="${c}"/>
+    <rect x="200" y="554" width="58" height="32" rx="14" fill="${c}"/>
+    <rect x="142" y="578" width="58" height="10" rx="5" fill="#fff"/>
+    <rect x="200" y="578" width="58" height="10" rx="5" fill="#fff"/>`},
   boots:{name:'靴子', seasons:['autumn','winter'], draw:c=>`
-    <rect x="72" y="292" width="34" height="60" rx="10" fill="${c}"/>
-    <rect x="94" y="292" width="34" height="60" rx="10" fill="${c}"/>
-    <rect x="72" y="292" width="34" height="10" rx="5" fill="rgba(255,255,255,.35)"/>
-    <rect x="94" y="292" width="34" height="10" rx="5" fill="rgba(255,255,255,.35)"/>`},
+    <rect x="140" y="498" width="60" height="90" rx="16" fill="${c}"/>
+    <rect x="200" y="498" width="60" height="90" rx="16" fill="${c}"/>
+    <rect x="140" y="498" width="60" height="14" rx="7" fill="rgba(255,255,255,.35)"/>
+    <rect x="200" y="498" width="60" height="14" rx="7" fill="rgba(255,255,255,.35)"/>`},
   sandals:{name:'凉鞋', seasons:['summer'], draw:c=>`
-    <rect x="74" y="344" width="32" height="10" rx="5" fill="${c}"/>
-    <rect x="94" y="344" width="32" height="10" rx="5" fill="${c}"/>
-    <path d="M78 344 L92 330 L96 344 M102 344 L116 330 L120 344" stroke="${c}" stroke-width="5" fill="none"/>`},
+    <rect x="142" y="574" width="58" height="12" rx="6" fill="${c}"/>
+    <rect x="200" y="574" width="58" height="12" rx="6" fill="${c}"/>
+    <path d="M150 574 L172 556 L176 574 M208 574 L230 556 L234 574" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`},
   slippers:{name:'拖鞋', seasons:['summer','spring'], draw:c=>`
-    <ellipse cx="90" cy="348" rx="18" ry="10" fill="${c}"/>
-    <ellipse cx="110" cy="348" rx="18" ry="10" fill="${c}"/>
-    <path d="M82 344 Q90 336 98 344 M102 344 Q110 336 118 344" stroke="rgba(0,0,0,.25)" stroke-width="4" fill="none"/>`},
+    <ellipse cx="172" cy="580" rx="30" ry="14" fill="${c}"/>
+    <ellipse cx="228" cy="580" rx="30" ry="14" fill="${c}"/>
+    <path d="M158 574 Q172 562 186 574 M214 574 Q228 562 242 574" stroke="rgba(0,0,0,.25)" stroke-width="6" fill="none"/>`},
   dresshoes:{name:'小皮鞋', seasons:['spring','autumn','winter'], draw:c=>`
-    <path d="M74 330 Q74 352 90 354 L106 354 Q108 340 100 330 Z" fill="${c}"/>
-    <path d="M94 330 Q94 352 110 354 L126 354 Q128 340 120 330 Z" fill="${c}"/>`},
+    <path d="M142 546 Q142 584 172 588 L202 588 Q206 564 194 546 Z" fill="${c}"/>
+    <path d="M198 546 Q198 584 228 588 L258 588 Q262 564 250 546 Z" fill="${c}"/>`},
 };
 
 const SOCKS = {
   short:{name:'短袜', seasons:['spring','summer','autumn'], draw:c=>`
-    <rect x="82" y="318" width="19" height="28" rx="6" fill="${c}"/>
-    <rect x="99" y="318" width="19" height="28" rx="6" fill="${c}"/>
-    <rect x="82" y="318" width="19" height="7" rx="3" fill="rgba(0,0,0,.12)"/>
-    <rect x="99" y="318" width="19" height="7" rx="3" fill="rgba(0,0,0,.12)"/>`},
+    <rect x="150" y="534" width="48" height="44" rx="12" fill="${c}"/>
+    <rect x="202" y="534" width="48" height="44" rx="12" fill="${c}"/>
+    <rect x="150" y="534" width="48" height="12" rx="6" fill="rgba(0,0,0,.12)"/>
+    <rect x="202" y="534" width="48" height="12" rx="6" fill="rgba(0,0,0,.12)"/>`},
   knee:{name:'长袜', seasons:['autumn','winter'], draw:c=>`
-    <rect x="81" y="262" width="21" height="86" rx="8" fill="${c}"/>
-    <rect x="98" y="262" width="21" height="86" rx="8" fill="${c}"/>
-    <rect x="81" y="262" width="21" height="10" rx="5" fill="rgba(0,0,0,.12)"/>
-    <rect x="98" y="262" width="21" height="10" rx="5" fill="rgba(0,0,0,.12)"/>`},
+    <rect x="143" y="466" width="56" height="112" rx="14" fill="${c}"/>
+    <rect x="201" y="466" width="56" height="112" rx="14" fill="${c}"/>
+    <rect x="143" y="466" width="56" height="14" rx="7" fill="rgba(0,0,0,.12)"/>
+    <rect x="201" y="466" width="56" height="14" rx="7" fill="rgba(0,0,0,.12)"/>`},
   tights:{name:'连裤袜', seasons:['autumn','winter'], draw:c=>`
-    <path d="M70 200 Q100 210 130 200 L126 348 L106 348 L100 240 L94 348 L74 348 Z" fill="${c}" opacity=".85"/>`},
+    <path d="M134 444 Q200 462 266 444 L262 580 L206 580 L200 496 L194 580 L138 580 Z" fill="${c}" opacity=".85"/>`},
 };
 
 const HEADWEAR = {
   cap:{name:'棒球帽', seasons:['spring','summer','autumn'], draw:c=>`
-    <path d="M66 60 Q100 18 134 60 L134 66 L66 66 Z" fill="${c}"/>
-    <path d="M60 66 Q100 58 140 66 L152 76 Q100 84 48 76 Z" fill="${c}" opacity=".92"/>`},
+    <path d="M98 94 Q108 42 200 42 Q292 42 302 94 Z" fill="${c}"/>
+    <rect x="92" y="88" width="216" height="20" rx="10" fill="${c}"/>`},
   beanie:{name:'毛线帽', seasons:['winter','autumn'], draw:c=>`
-    <path d="M68 58 Q100 14 132 58 L132 66 L68 66 Z" fill="${c}"/>
-    <rect x="64" y="56" width="72" height="13" rx="6" fill="${c}"/>
-    <circle cx="100" cy="16" r="8" fill="${c}"/>`},
+    <path d="M96 96 Q104 34 200 34 Q296 34 304 96 Z" fill="${c}"/>
+    <rect x="90" y="86" width="220" height="24" rx="12" fill="${c}"/>
+    <circle cx="200" cy="30" r="16" fill="${c}"/>`},
   crown:{name:'皇冠', seasons:['spring','summer','autumn','winter'], draw:c=>`
-    <path d="M70 58 L80 28 L90 50 L100 22 L110 50 L120 28 L130 58 Z" fill="${c}" stroke="#e0a21f" stroke-width="2"/>
-    <circle cx="80" cy="30" r="3.5" fill="#fff"/><circle cx="100" cy="24" r="3.5" fill="#fff"/><circle cx="120" cy="30" r="3.5" fill="#fff"/>`},
+    <path d="M110 92 L124 40 L150 76 L200 30 L250 76 L276 40 L290 92 Z" fill="${c}" stroke="#e0a21f" stroke-width="3"/>
+    <circle cx="124" cy="42" r="6" fill="#fff"/><circle cx="200" cy="32" r="6" fill="#fff"/><circle cx="276" cy="42" r="6" fill="#fff"/>`},
   bow:{name:'蝴蝶结', seasons:['spring','summer','autumn','winter'], draw:c=>`
-    <path d="M100 42 L76 30 L76 54 Z" fill="${c}"/>
-    <path d="M100 42 L124 30 L124 54 Z" fill="${c}"/>
-    <circle cx="100" cy="42" r="8" fill="${c}" stroke="rgba(255,255,255,.6)" stroke-width="2"/>`},
+    <path d="M250 78 L214 62 L214 94 Z" fill="${c}"/>
+    <path d="M250 78 L286 62 L286 94 Z" fill="${c}"/>
+    <circle cx="250" cy="78" r="14" fill="${c}" stroke="rgba(255,255,255,.6)" stroke-width="3"/>`},
   strawhat:{name:'草帽', seasons:['summer','spring'], draw:c=>`
-    <ellipse cx="100" cy="60" rx="62" ry="15" fill="${c}"/>
-    <ellipse cx="100" cy="58" rx="62" ry="13" fill="rgba(0,0,0,.08)"/>
-    <path d="M70 58 Q100 16 130 58 Z" fill="${c}"/>
-    <rect x="70" y="52" width="60" height="8" rx="4" fill="#e5405e"/>`},
+    <ellipse cx="200" cy="102" rx="152" ry="30" fill="${c}"/>
+    <ellipse cx="200" cy="98" rx="152" ry="26" fill="rgba(0,0,0,.08)"/>
+    <path d="M110 96 Q140 40 200 40 Q260 40 290 96 Z" fill="${c}"/>
+    <rect x="130" y="84" width="140" height="14" rx="7" fill="#e5405e"/>`},
   bunny:{name:'兔耳', seasons:['spring','summer','autumn','winter'], draw:c=>`
-    <ellipse cx="86" cy="16" rx="10" ry="28" fill="${c}"/>
-    <ellipse cx="114" cy="16" rx="10" ry="28" fill="${c}"/>
-    <ellipse cx="86" cy="18" rx="5" ry="18" fill="#ffb6cf"/>
-    <ellipse cx="114" cy="18" rx="5" ry="18" fill="#ffb6cf"/>`},
+    <ellipse cx="162" cy="10" rx="18" ry="50" fill="${c}"/>
+    <ellipse cx="238" cy="10" rx="18" ry="50" fill="${c}"/>
+    <ellipse cx="162" cy="14" rx="9" ry="32" fill="#ffb6cf"/>
+    <ellipse cx="238" cy="14" rx="9" ry="32" fill="#ffb6cf"/>`},
 };
 
 const ACCESSORY = {
   glasses:{name:'眼镜', seasons:['spring','summer','autumn','winter'], draw:c=>`
-    <circle cx="88" cy="70" r="13" fill="none" stroke="${c}" stroke-width="4"/>
-    <circle cx="112" cy="70" r="13" fill="none" stroke="${c}" stroke-width="4"/>
-    <line x1="101" y1="70" x2="99" y2="70" stroke="${c}" stroke-width="4"/>
-    <line x1="75" y1="68" x2="66" y2="66" stroke="${c}" stroke-width="4"/>
-    <line x1="125" y1="68" x2="134" y2="66" stroke="${c}" stroke-width="4"/>`},
+    <circle cx="148" cy="152" r="42" fill="none" stroke="${c}" stroke-width="7"/>
+    <circle cx="252" cy="152" r="42" fill="none" stroke="${c}" stroke-width="7"/>
+    <line x1="190" y1="152" x2="210" y2="152" stroke="${c}" stroke-width="7"/>
+    <line x1="106" y1="148" x2="86" y2="140" stroke="${c}" stroke-width="7"/>
+    <line x1="294" y1="148" x2="314" y2="140" stroke="${c}" stroke-width="7"/>`},
   scarf:{name:'围巾', seasons:['autumn','winter'], draw:c=>`
-    <path d="M78 106 Q100 122 122 106 L126 126 Q100 138 74 126 Z" fill="${c}"/>
-    <rect x="98" y="126" width="18" height="60" rx="6" fill="${c}"/>
-    <rect x="98" y="180" width="18" height="10" rx="4" fill="rgba(0,0,0,.15)"/>`},
+    <path d="M150 284 Q200 320 250 284 L258 322 Q200 356 142 322 Z" fill="${c}"/>
+    <rect x="192" y="320" width="40" height="112" rx="12" fill="${c}"/>
+    <rect x="192" y="412" width="40" height="18" rx="8" fill="rgba(0,0,0,.15)"/>`},
   tie:{name:'领带', seasons:['spring','summer','autumn','winter'], draw:c=>`
-    <path d="M100 118 L110 132 L106 156 L94 156 L90 132 Z" fill="${c}"/>
-    <path d="M94 156 L106 156 L102 196 L98 196 Z" fill="${c}"/>`},
+    <path d="M200 296 L224 324 L216 366 L184 366 L176 324 Z" fill="${c}"/>
+    <path d="M184 366 L216 366 L210 446 L190 446 Z" fill="${c}"/>`},
   backpack:{name:'背包', seasons:['spring','summer','autumn','winter'], draw:c=>`
-    <rect x="60" y="128" width="26" height="80" rx="10" fill="${c}"/>
-    <rect x="114" y="128" width="26" height="80" rx="10" fill="${c}"/>
-    <rect x="62" y="150" width="22" height="34" rx="6" fill="rgba(255,255,255,.4)"/>
-    <rect x="116" y="150" width="22" height="34" rx="6" fill="rgba(255,255,255,.4)"/>`},
+    <rect x="78" y="300" width="48" height="152" rx="18" fill="${c}"/>
+    <rect x="274" y="300" width="48" height="152" rx="18" fill="${c}"/>
+    <rect x="86" y="342" width="32" height="62" rx="10" fill="rgba(255,255,255,.4)"/>
+    <rect x="282" y="342" width="32" height="62" rx="10" fill="rgba(255,255,255,.4)"/>`},
   mask:{name:'口罩', seasons:['spring','summer','autumn','winter'], draw:c=>`
-    <path d="M80 78 Q100 96 120 78 L122 92 Q100 108 78 92 Z" fill="${c}"/>
-    <line x1="80" y1="80" x2="68" y2="74" stroke="${c}" stroke-width="3"/>
-    <line x1="120" y1="80" x2="132" y2="74" stroke="${c}" stroke-width="3"/>`},
+    <path d="M164 180 Q200 200 236 180 L238 214 Q200 250 162 214 Z" fill="${c}"/>
+    <line x1="164" y1="186" x2="140" y2="176" stroke="${c}" stroke-width="6"/>
+    <line x1="236" y1="186" x2="260" y2="176" stroke="${c}" stroke-width="6"/>`},
 };
 
 /* ============================================================
@@ -754,8 +766,8 @@ function renderScene(){
 }
 
 function renderCharacter(){
-  const s = 1.62, w = 200*s, h = 420*s;
-  const x = (720 - w)/2, y = 300 - 60;
+  const s = 1.0, w = 400*s, h = 640*s;
+  const x = (720 - w)/2, y = 300;
   const bottom = state.worn.bottom;
   const topItem = state.worn.top;
   const isDress = topItem === 'dress';
@@ -830,20 +842,26 @@ function buildChars(){
     {name:'酷盖', skin:'#9c6b43', hair:'none', hc:'#1c1c1c'},
   ];
   const g = $('#charGrid');
-  g.innerHTML = presets.map((p,i)=>`
+  g.innerHTML = presets.map((p,i)=>{
+    const hc = p.hc;
+    const capHair = `<path d="M96 108 Q96 42 200 42 Q304 42 304 108 Q280 82 200 82 Q120 82 96 108 Z" fill="${hc}"/>`;
+    let hair = '';
+    if(p.hair==='short') hair = capHair;
+    else if(p.hair==='long') hair = capHair+`<rect x="84" y="106" width="44" height="150" rx="22" fill="${hc}"/><rect x="272" y="106" width="44" height="150" rx="22" fill="${hc}"/>`;
+    else if(p.hair==='ponytail') hair = capHair+`<circle cx="308" cy="108" r="26" fill="${hc}"/><path d="M302,128 Q342,188 310,240 Q288,188 278,132 Z" fill="${hc}"/>`;
+    else if(p.hair==='curly') hair = `<g fill="${hc}"><circle cx="130" cy="86" r="30"/><circle cx="176" cy="66" r="30"/><circle cx="224" cy="66" r="30"/><circle cx="270" cy="86" r="30"/><circle cx="106" cy="116" r="26"/><circle cx="294" cy="116" r="26"/><circle cx="200" cy="58" r="32"/></g>`;
+    else if(p.hair==='bun') hair = capHair+`<circle cx="200" cy="36" r="30" fill="${hc}"/>`;
+    return `
     <div class="chip small" data-i="${i}">
-      <div class="thumb"><svg viewBox="60 25 80 80">
-        <ellipse cx="100" cy="70" rx="34" ry="38" fill="${p.skin}"/>
-        <circle cx="88" cy="70" r="4.5" fill="#2b2350"/><circle cx="112" cy="70" r="4.5" fill="#2b2350"/>
-        <path d="M91 84 Q100 92 109 84" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>
-        ${p.hair==='long'?`<path d="M64 70 Q64 28 100 28 Q136 28 136 70 L136 112 Q126 100 124 80 L124 60 Q100 74 76 60 L76 80 Q74 100 64 112 Z" fill="${p.hc}"/>`:''}
-        ${p.hair==='short'?`<path d="M66 66 Q66 30 100 30 Q134 30 134 66 Q134 50 120 48 Q100 58 80 48 Q66 50 66 66 Z" fill="${p.hc}"/>`:''}
-        ${p.hair==='curly'?`<g fill="${p.hc}"><circle cx="72" cy="52" r="16"/><circle cx="90" cy="40" r="16"/><circle cx="110" cy="40" r="16"/><circle cx="128" cy="52" r="16"/></g>`:''}
-        ${p.hair==='ponytail'?`<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${p.hc}"/><circle cx="140" cy="66" r="14" fill="${p.hc}"/>`:''}
-        ${p.hair==='bun'?`<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${p.hc}"/><circle cx="100" cy="24" r="14" fill="${p.hc}"/>`:''}
+      <div class="thumb"><svg viewBox="70 20 260 250">
+        <rect x="95" y="52" width="210" height="190" rx="90" fill="${p.skin}"/>
+        <circle cx="148" cy="152" r="22" fill="#1f1a33"/><circle cx="252" cy="152" r="22" fill="#1f1a33"/>
+        <circle cx="158" cy="143" r="7" fill="#fff"/><circle cx="262" cy="143" r="7" fill="#fff"/>
+        <path d="M184 206 Q200 222 216 206" stroke="#c0392b" stroke-width="7" fill="none" stroke-linecap="round"/>
+        ${hair}
       </svg></div>
       <div class="cap">${p.name}</div>
-    </div>`).join('');
+    </div>`;}).join('');
   g.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{
     const p = presets[el.dataset.i];
     Object.assign(state, {skin:p.skin, hair:p.hair, hairColor:p.hc});
@@ -957,8 +975,8 @@ function buildItems(){
 }
 
 const PREVIEW_VB = {
-  top:'40 95 120 140', bottom:'45 190 110 170', shoes:'58 282 84 84',
-  socks:'62 252 76 112', headwear:'30 0 140 100', accessory:'45 40 110 175'
+  top:'80 262 240 220', bottom:'80 432 240 172', shoes:'122 530 156 76',
+  socks:'132 452 136 142', headwear:'44 -50 312 200', accessory:'58 108 284 352'
 };
 function previewFor(tab, key, it){
   // 衣柜项：用人物坐标系缩放取景
