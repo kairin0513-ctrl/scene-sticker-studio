@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>场景贴纸工坊 · Scene Sticker Studio</title>
+<style>
+  :root{
+    --bg:#f4f1ff;
+    --panel:#ffffff;
+    --ink:#2b2350;
+    --muted:#7c76a3;
+    --line:#e6e2f7;
+    --brand:#7c5cff;
+    --brand2:#ff77b1;
+    --shadow:0 10px 30px rgba(90,70,180,.15);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:radial-gradient(1200px 700px at 10% -10%,#e9e2ff 0%,transparent 60%),
+               radial-gradient(1000px 600px at 110% 10%,#ffe3f1 0%,transparent 55%),
+               var(--bg);
+    color:var(--ink);
+  }
+  header.top{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 18px;
+    background:linear-gradient(90deg,var(--brand),var(--brand2));
+    color:#fff; box-shadow:var(--shadow);
+    position:sticky; top:0; z-index:20;
+  }
+  header.top .logo{font-size:22px}
+  header.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.5px}
+  header.top .sub{font-size:11px;opacity:.9;margin-left:2px}
+  header.top .spacer{flex:1}
+  .btn{
+    border:none;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:600;
+    cursor:pointer;background:#fff;color:var(--brand);
+    box-shadow:0 4px 12px rgba(0,0,0,.12); transition:transform .12s, box-shadow .12s;
+    white-space:nowrap;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.4)}
+  .btn.main{background:#fff;color:var(--brand)}
+  .layout{display:flex;height:calc(100vh - 56px);overflow:hidden}
+
+  /* ---------- Sidebar ---------- */
+  aside.sidebar{
+    width:360px;min-width:360px;background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .side-scroll{overflow-y:auto;padding:14px;flex:1}
+  .side-scroll::-webkit-scrollbar{width:8px}
+  .side-scroll::-webkit-scrollbar-thumb{background:#ded7f7;border-radius:8px}
+
+  .sec{margin-bottom:18px}
+  .sec h3{
+    font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:700;
+    display:flex;align-items:center;gap:6px;text-transform:none;
+  }
+  .sec h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  .grid{display:grid;gap:8px}
+  .g-scene{grid-template-columns:repeat(3,1fr)}
+  .g-items{grid-template-columns:repeat(3,1fr)}
+
+  .chip{
+    position:relative;border:2px solid var(--line);border-radius:14px;background:#fbfaff;
+    cursor:pointer;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;
+    transition:.15s; overflow:hidden;
+  }
+  .chip:hover{border-color:#c9bcff;transform:translateY(-1px)}
+  .chip.active{border-color:var(--brand);background:#f3efff;box-shadow:0 6px 16px rgba(124,92,255,.22)}
+  .chip .thumb{width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#eee}
+  .chip .thumb svg{width:100%;height:100%;display:block}
+  .chip .cap{font-size:11px;color:var(--ink);text-align:center;line-height:1.1}
+  .chip.small .cap{font-size:10px}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .tab{
+    border:1px solid var(--line);background:#fbfaff;border-radius:20px;
+    padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s;
+  }
+  .tab:hover{color:var(--brand)}
+  .tab.active{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:0 6px 14px rgba(124,92,255,.3)}
+
+  .seasons{display:flex;gap:8px;margin-bottom:12px}
+  .season{
+    flex:1;text-align:center;font-size:12px;font-weight:600;padding:7px 0;border-radius:10px;
+    border:1px solid var(--line);background:#fbfaff;color:var(--muted);cursor:pointer;transition:.15s;
+  }
+  .season.active{background:#fff0f7;color:var(--brand2);border-color:#ffc6e0}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .sw{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);transition:.12s}
+  .sw:hover{transform:scale(1.12)}
+  .sw.active{box-shadow:0 0 0 2px var(--brand)}
+
+  .rowlabel{font-size:12px;color:var(--muted);margin:10px 0 6px;font-weight:600}
+
+  /* ---------- Stage ---------- */
+  main.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;overflow:auto;position:relative}
+  .board-wrap{
+    position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow);
+    padding:0;overflow:hidden;max-height:100%;
+  }
+  #board{display:block;height:min(76vh,820px);width:auto;background:#fff}
+  .stage-toolbar{
+    display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center;
+  }
+  .toolbtn{
+    border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:9px 14px;
+    font-size:13px;font-weight:600;cursor:pointer;transition:.15s;box-shadow:0 4px 12px rgba(90,70,180,.08)
+  }
+  .toolbtn:hover{transform:translateY(-1px);border-color:#c9bcff}
+  .toolbtn.primary{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border:none}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;text-align:center;max-width:520px;line-height:1.5}
+  .sticker-ctl{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:10px;
+    display:none;gap:8px;background:rgba(255,255,255,.95);border-radius:14px;padding:6px 10px;
+    box-shadow:var(--shadow);border:1px solid var(--line);z-index:5
+  }
+  .sticker-ctl.show{display:flex;align-items:center}
+  .sticker-ctl button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fbfaff;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink)}
+  .sticker-ctl button:hover{background:#f0ecff}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#2b2350;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;
+    transition:.25s;pointer-events:none;z-index:50
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:900px){
+    .layout{flex-direction:column;height:auto;overflow:visible}
+    aside.sidebar{width:100%;min-width:0;order:2;border-right:none;border-top:1px solid var(--line)}
+    main.stage{order:1;padding:12px}
+    #board{height:auto;width:100%;max-width:420px}
+    .g-scene{grid-template-columns:repeat(4,1fr)}
+    .g-items{grid-template-columns:repeat(4,1fr)}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo">🎨</span>
+  <div>
+    <h1>场景贴纸工坊</h1>
+    <div class="sub">Scene Sticker Studio · 打造属于你的角色</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn ghost" id="btnRandom">🎲 随机搭配</button>
+  <button class="btn main" id="btnDownload">⬇ 下载图片</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-scroll">
+      <div class="sec">
+        <h3><span class="dot"></span>选择场景</h3>
+        <div class="grid g-scene" id="sceneGrid"></div>
+      </div>
+
+      <div class="sec">
+        <h3><span class="dot"></span>选择人物</h3>
+        <div class="grid g-items" id="charGrid"></div>
+
+        <div class="rowlabel">肤色</div>
+        <div class="swatches" id="skinRow"></div>
+        <div class="rowlabel">发型</div>
+        <div class="tabs" id="hairRow"></div>
+        <div class="rowlabel">发色</div>
+        <div class="swatches" id="hairColorRow"></div>
+        <div class="rowlabel">表情</div>
+        <div class="tabs" id="faceRow"></div>
+      </div>
+
+      <div class="sec">
+        <h3><span class="dot"></span>服装 & 装饰</h3>
+        <div class="tabs" id="catTabs"></div>
+        <div class="seasons" id="seasonRow"></div>
+        <div class="rowlabel" id="colorLabel">颜色</div>
+        <div class="swatches" id="colorRow"></div>
+        <div class="grid g-items" id="itemGrid" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <svg id="board" viewBox="0 0 720 960" xmlns="http://www.w3.org/2000/svg">
+        <g id="sceneLayer"></g>
+        <g id="charLayer"></g>
+        <g id="stickerLayer"></g>
+      </svg>
+      <div class="sticker-ctl" id="stickerCtl">
+        <span style="font-size:12px;color:#7c76a3;font-weight:600">贴纸</span>
+        <button id="stSmaller">－</button>
+        <button id="stBigger">＋</button>
+        <button id="stFlip">⇋</button>
+        <button id="stDel" style="color:#e5405e">🗑</button>
+      </div>
+    </div>
+    <div class="stage-toolbar">
+      <button class="toolbtn" id="btnReset">↺ 重置</button>
+      <button class="toolbtn" id="btnClearSt">清除贴纸</button>
+      <button class="toolbtn primary" id="btnDownload2">⬇ 保存为图片</button>
+    </div>
+    <div class="hint">提示：选择场景 → 挑选人物 → 搭配服装（可按四季筛选）→ 添加宠物/配饰贴纸，点击贴纸可拖动、缩放、翻转。</div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   场景贴纸工坊  —  纯前端单页应用（SVG 绘制 + 导出 PNG）
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const board = document.getElementById('board');
+
+/* ---------------- 状态 ---------------- */
+const state = {
+  scene: 'bedroom',
+  skin: '#f2c9a0',
+  hair: 'short',
+  hairColor: '#3a2a20',
+  face: 'smile',
+  tab: 'top',
+  season: 'all',
+  worn: { top:'tshirt', bottom:'jeans', shoes:'sneakers', socks:'none', headwear:'none', accessory:'none' },
+  colors: { top:'#5b8def', bottom:'#334a63', shoes:'#e5405e', socks:'#ffffff', headwear:'#f7a325', accessory:'#8b5cf6' },
+  stickers: [],   // {uid, kind, x, y, s, flip}
+  selected: null,
+};
+
+/* ---------------- 调色板 ---------------- */
+const SKINS = ['#f7d9bd','#f2c9a0','#e0a878','#c98a5c','#9c6b43','#6f4a2f'];
+const HAIRCOLORS = ['#3a2a20','#1c1c1c','#7a4a1e','#c9922f','#e8c069','#d6455b','#7c5cff','#6bbf59'];
+const PALETTE = ['#5b8def','#38bdf8','#2dd4bf','#22c55e','#a3e635','#facc15','#f7a325','#fb7185','#e5405e','#ec4899','#a855f7','#8b5cf6','#334a63','#1e293b','#f8fafc','#ffffff'];
+
+/* ============================================================
+   1) 场景（viewBox 0 0 720 960）
+   ============================================================ */
+const SCENES = {
+  bedroom: { name:'卧室', svg:`
+    <rect width="720" height="960" fill="#e8ecff"/>
+    <rect width="720" height="700" fill="#dfe4ff"/>
+    <rect y="700" width="720" height="260" fill="#c9a27a"/>
+    <rect y="690" width="720" height="14" fill="#b98d63"/>
+    <rect x="60" y="110" width="230" height="180" rx="12" fill="#bfe0ff" stroke="#fff" stroke-width="10"/>
+    <line x1="175" y1="110" x2="175" y2="290" stroke="#fff" stroke-width="8"/>
+    <line x1="60" y1="200" x2="290" y2="200" stroke="#fff" stroke-width="8"/>
+    <rect x="470" y="120" width="180" height="150" rx="10" fill="#f5d6e6" stroke="#fff" stroke-width="8"/>
+    <rect x="150" y="470" width="430" height="230" rx="18" fill="#9db4ff"/>
+    <rect x="150" y="470" width="430" height="70" rx="18" fill="#fff"/>
+    <rect x="180" y="430" width="150" height="70" rx="16" fill="#fff"/>
+    <rect x="150" y="470" width="430" height="230" rx="18" fill="none" stroke="#7d92d6" stroke-width="4"/>
+    <rect x="120" y="300" width="12" height="400" fill="#c7b6a0"/>
+    <circle cx="126" cy="290" r="34" fill="#ffe08a"/>
+    <rect x="40" y="640" width="120" height="60" rx="10" fill="#c98a5c"/>`},
+
+  living: { name:'客厅', svg:`
+    <rect width="720" height="960" fill="#f2efe6"/>
+    <rect width="720" height="700" fill="#ece7d9"/>
+    <rect y="700" width="720" height="260" fill="#c9b79c"/>
+    <rect y="690" width="720" height="14" fill="#b6a184"/>
+    <rect x="260" y="180" width="200" height="260" rx="14" fill="#cfe8ff" stroke="#fff" stroke-width="8"/>
+    <rect x="60" y="150" width="150" height="200" rx="10" fill="#e7d6ff" stroke="#fff" stroke-width="8"/>
+    <rect x="90" y="560" width="540" height="130" rx="24" fill="#6da36d"/>
+    <rect x="70" y="520" width="120" height="170" rx="20" fill="#7bb07b"/>
+    <rect x="530" y="520" width="120" height="170" rx="20" fill="#7bb07b"/>
+    <rect x="90" y="600" width="540" height="90" rx="18" fill="#5c8f5c"/>
+    <rect x="300" y="330" width="360" height="200" rx="14" fill="#2b2b33"/>
+    <rect x="316" y="346" width="328" height="168" rx="8" fill="#4b6b8f"/>
+    <rect x="540" y="700" width="14" height="90" fill="#3a3a44"/>
+    <rect x="620" y="620" width="60" height="140" rx="10" fill="#a5713f"/>
+    <circle cx="650" cy="600" r="60" fill="#6bbf59"/>
+    <circle cx="620" cy="590" r="40" fill="#57a648"/>`},
+
+  cinema: { name:'电影院', svg:`
+    <rect width="720" height="960" fill="#141024"/>
+    <rect width="720" height="960" fill="url(#cinGrad)"/>
+    <defs><radialGradient id="cinGrad" cx="50%" cy="18%" r="70%">
+      <stop offset="0" stop-color="#3a2b6b"/><stop offset="1" stop-color="#0c0918"/>
+    </radialGradient></defs>
+    <rect x="90" y="90" width="540" height="300" rx="14" fill="#e9ecf5"/>
+    <rect x="90" y="90" width="540" height="300" rx="14" fill="#cdd6e8" opacity=".4"/>
+    <rect x="70" y="60" width="24" height="360" fill="#5a2b4f"/>
+    <rect x="626" y="60" width="24" height="360" fill="#5a2b4f"/>
+    <rect x="60" y="50" width="600" height="30" fill="#7a3a68"/>
+    <g fill="#2a2340">
+      <rect x="60" y="560" width="600" height="70" rx="16"/>
+      <rect x="60" y="680" width="600" height="70" rx="16"/>
+      <rect x="60" y="800" width="600" height="70" rx="16"/>
+    </g>
+    <g fill="#3c3157">
+      <rect x="60" y="520" width="600" height="60" rx="14"/>
+      <rect x="60" y="640" width="600" height="60" rx="14"/>
+      <rect x="60" y="760" width="600" height="60" rx="14"/>
+    </g>
+    <circle cx="360" cy="300" r="120" fill="#ffe9a8" opacity=".12"/>`},
+
+  restaurant: { name:'餐厅', svg:`
+    <rect width="720" height="960" fill="#fdf3e7"/>
+    <rect width="720" height="700" fill="#f7e6d0"/>
+    <rect y="700" width="720" height="260" fill="#b98a5e"/>
+    <rect y="690" width="720" height="14" fill="#a5784f"/>
+    <g stroke="#e0c9a6" stroke-width="6">
+      <line x1="0" y1="180" x2="720" y2="180"/>
+    </g>
+    <circle cx="180" cy="120" r="30" fill="#8a5a2b"/><rect x="176" y="120" width="8" height="40" fill="#8a5a2b"/>
+    <circle cx="360" cy="120" r="30" fill="#8a5a2b"/><rect x="356" y="120" width="8" height="40" fill="#8a5a2b"/>
+    <circle cx="540" cy="120" r="30" fill="#8a5a2b"/><rect x="536" y="120" width="8" height="40" fill="#8a5a2b"/>
+    <rect x="150" y="560" width="420" height="30" rx="10" fill="#c98d55"/>
+    <rect x="180" y="590" width="24" height="170" fill="#a5713f"/>
+    <rect x="516" y="590" width="24" height="170" fill="#a5713f"/>
+    <ellipse cx="360" cy="556" rx="60" ry="16" fill="#fff"/>
+    <rect x="40" y="380" width="150" height="240" rx="16" fill="#7bb07b"/>
+    <rect x="60" y="360" width="110" height="50" rx="12" fill="#8fc08f"/>`},
+
+  school: { name:'学校', svg:`
+    <rect width="720" height="960" fill="#eef6ef"/>
+    <rect width="720" height="700" fill="#e2efe3"/>
+    <rect y="700" width="720" height="260" fill="#c8ab86"/>
+    <rect y="690" width="720" height="14" fill="#b5946c"/>
+    <rect x="110" y="120" width="500" height="320" rx="12" fill="#2f5d3a"/>
+    <rect x="128" y="138" width="464" height="284" rx="8" fill="#37693f"/>
+    <g stroke="#dff0e1" stroke-width="6" stroke-linecap="round" opacity=".85">
+      <line x1="165" y1="200" x2="450" y2="200"/>
+      <line x1="165" y1="250" x2="520" y2="250"/>
+      <line x1="165" y1="300" x2="400" y2="300"/>
+      <line x1="165" y1="350" x2="470" y2="350"/>
+    </g>
+    <rect x="110" y="440" width="500" height="18" rx="8" fill="#8a5a2b"/>
+    <rect x="330" y="400" width="70" height="40" rx="8" fill="#e5405e" opacity=".7"/>
+    <rect x="150" y="640" width="420" height="40" rx="10" fill="#d2a06b"/>
+    <rect x="180" y="680" width="20" height="120" fill="#b58453"/>
+    <rect x="520" y="680" width="20" height="120" fill="#b58453"/>`},
+
+  park: { name:'公园', svg:`
+    <rect width="720" height="960" fill="#bfe6ff"/>
+    <rect width="720" height="640" fill="url(#skyGrad)"/>
+    <defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#d9f0ff"/>
+    </linearGradient></defs>
+    <circle cx="600" cy="130" r="70" fill="#ffe066"/>
+    <circle cx="160" cy="150" r="46" fill="#fff" opacity=".9"/>
+    <circle cx="210" cy="160" r="36" fill="#fff" opacity=".9"/>
+    <rect y="640" width="720" height="320" fill="#7cc76b"/>
+    <rect y="620" width="720" height="40" rx="20" fill="#68b358"/>
+    <rect x="90" y="430" width="36" height="230" fill="#8a5a2b"/>
+    <circle cx="108" cy="400" r="90" fill="#5fbf5f"/>
+    <circle cx="60" cy="440" r="60" fill="#4fae4f"/>
+    <circle cx="160" cy="440" r="60" fill="#6ecb6e"/>
+    <rect x="560" y="430" width="36" height="230" fill="#8a5a2b"/>
+    <circle cx="578" cy="400" r="90" fill="#5fbf5f"/>
+    <ellipse cx="360" cy="800" rx="150" ry="60" fill="#a9dd9a"/>`},
+
+  beach: { name:'沙滩', svg:`
+    <rect width="720" height="960" fill="#bfeaff"/>
+    <rect width="720" height="560" fill="#a8e4ff"/>
+    <circle cx="590" cy="120" r="66" fill="#ffdf5c"/>
+    <rect y="470" width="720" height="200" fill="#4fb6e0"/>
+    <path d="M0 470 Q90 450 180 470 T360 470 T540 470 T720 470 L720 540 L0 540 Z" fill="#7fd0ef"/>
+    <rect y="620" width="720" height="340" fill="#f2dfa8"/>
+    <path d="M0 620 Q120 600 240 620 T480 620 T720 620 L720 680 L0 680 Z" fill="#ffeec2"/>
+    <rect x="120" y="470" width="14" height="200" fill="#8a5a2b"/>
+    <path d="M127 470 Q40 420 20 480 Q90 460 127 490 Z" fill="#3fa84f"/>
+    <path d="M127 470 Q214 420 234 480 Q164 460 127 490 Z" fill="#4fbd5f"/>
+    <ellipse cx="560" cy="740" rx="40" ry="34" fill="#f5c9a0"/>
+    <ellipse cx="560" cy="700" rx="60" ry="20" fill="#ff8fb1"/>`},
+
+  snow: { name:'雪地', svg:`
+    <rect width="720" height="960" fill="#dceeff"/>
+    <rect width="720" height="620" fill="#cbe6ff"/>
+    <circle cx="130" cy="120" r="60" fill="#fff8d8"/>
+    <rect y="620" width="720" height="340" fill="#f4faff"/>
+    <path d="M0 620 Q180 580 360 620 T720 620 L720 700 L0 700 Z" fill="#ffffff"/>
+    <rect x="90" y="430" width="30" height="220" fill="#7a5a3a"/>
+    <circle cx="105" cy="410" r="80" fill="#eaf6ff"/>
+    <circle cx="105" cy="410" r="80" fill="none" stroke="#cfe6f7" stroke-width="6"/>
+    <circle cx="560" cy="700" r="46" fill="#fff"/>
+    <circle cx="560" cy="620" r="34" fill="#fff"/>
+    <circle cx="548" cy="612" r="5" fill="#333"/>
+    <circle cx="572" cy="612" r="5" fill="#333"/>
+    <path d="M552 628 Q560 636 568 628" stroke="#e07a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="548" y="646" width="24" height="10" rx="5" fill="#e07a2b"/>`},
+
+  space: { name:'太空', svg:`
+    <rect width="720" height="960" fill="#0a0a1f"/>
+    <defs><radialGradient id="spGrad" cx="30%" cy="20%" r="90%">
+      <stop offset="0" stop-color="#241a4d"/><stop offset="1" stop-color="#05050f"/>
+    </radialGradient></defs>
+    <rect width="720" height="960" fill="url(#spGrad)"/>
+    <g fill="#fff">
+      <circle cx="80" cy="90" r="2"/><circle cx="200" cy="150" r="1.6"/><circle cx="340" cy="70" r="2.2"/>
+      <circle cx="480" cy="180" r="1.8"/><circle cx="620" cy="100" r="2"/><circle cx="120" cy="300" r="2"/>
+      <circle cx="560" cy="360" r="1.6"/><circle cx="660" cy="300" r="2"/><circle cx="380" cy="260" r="1.5"/>
+      <circle cx="240" cy="430" r="2"/><circle cx="640" cy="520" r="1.8"/><circle cx="90" cy="560" r="2"/>
+      <circle cx="300" cy="700" r="1.6"/><circle cx="500" cy="820" r="2"/><circle cx="160" cy="860" r="1.8"/>
+    </g>
+    <circle cx="560" cy="200" r="70" fill="#ff8a5c"/>
+    <circle cx="560" cy="200" r="70" fill="none" stroke="#ffb98a" stroke-width="8" opacity=".6"/>
+    <ellipse cx="560" cy="200" rx="110" ry="22" fill="none" stroke="#ffd9a8" stroke-width="8" opacity=".7"/>
+    <circle cx="200" cy="740" r="110" fill="#5a6cff" opacity=".35"/>
+    <circle cx="200" cy="740" r="70" fill="#3f6bd6"/>
+    <circle cx="180" cy="720" r="18" fill="#2f55b0" opacity=".7"/>`},
+
+  forest: { name:'森林', svg:`
+    <rect width="720" height="960" fill="#dff3e0"/>
+    <rect width="720" height="660" fill="#cfeccf"/>
+    <rect y="660" width="720" height="300" fill="#6fbf5f"/>
+    <rect y="640" width="720" height="40" rx="20" fill="#5cae4e"/>
+    <g>
+      <rect x="80" y="360" width="30" height="320" fill="#7a5a3a"/>
+      <circle cx="95" cy="330" r="80" fill="#3f9e4f"/><circle cx="50" cy="370" r="60" fill="#358b45"/>
+      <circle cx="140" cy="370" r="60" fill="#4bb35b"/>
+      <rect x="300" y="300" width="34" height="380" fill="#6f4f30"/>
+      <circle cx="317" cy="270" r="95" fill="#2f8b40"/><circle cx="260" cy="320" r="66" fill="#287a37"/>
+      <circle cx="374" cy="320" r="66" fill="#3f9e4f"/>
+      <rect x="540" y="360" width="30" height="320" fill="#7a5a3a"/>
+      <circle cx="555" cy="330" r="80" fill="#3f9e4f"/><circle cx="510" cy="370" r="60" fill="#358b45"/>
+      <circle cx="600" cy="370" r="60" fill="#4bb35b"/>
+    </g>
+    <ellipse cx="360" cy="820" rx="200" ry="70" fill="#57ab49" opacity=".5"/>`},
+};
+
+/* ============================================================
+   2) 人物基础身体（200x420 坐标）
+   ============================================================ */
+function bodySVG(){
+  const skin = state.skin;
+  const dark = 'rgba(0,0,0,.06)';
+  return `
+  <g id="bodyGroup">
+    <!-- 腿 -->
+    <rect x="84" y="222" width="15" height="118" rx="7" fill="${skin}"/>
+    <rect x="101" y="222" width="15" height="118" rx="7" fill="${skin}"/>
+    <!-- 脚 -->
+    <ellipse cx="90" cy="344" rx="13" ry="9" fill="${skin}"/>
+    <ellipse cx="110" cy="344" rx="13" ry="9" fill="${skin}"/>
+    <!-- 腿阴影 -->
+    <rect x="84" y="222" width="15" height="118" rx="7" fill="${dark}"/>
+    <rect x="101" y="222" width="15" height="118" rx="7" fill="${dark}"/>
+    <!-- 手臂 -->
+    <rect x="52" y="120" width="16" height="100" rx="8" fill="${skin}"/>
+    <rect x="132" y="120" width="16" height="100" rx="8" fill="${skin}"/>
+    <!-- 手 -->
+    <circle cx="60" cy="222" r="10" fill="${skin}"/>
+    <circle cx="140" cy="222" r="10" fill="${skin}"/>
+    <!-- 躯干 -->
+    <path d="M70 120 Q70 108 82 108 L118 108 Q130 108 130 120 L130 220 Q130 230 120 230 L80 230 Q70 230 70 220 Z" fill="${skin}"/>
+    <!-- 脖子 -->
+    <rect x="90" y="96" width="20" height="20" fill="${skin}"/>
+    <!-- 头 -->
+    <ellipse cx="100" cy="70" rx="32" ry="35" fill="${skin}"/>
+    <!-- 耳朵 -->
+    <circle cx="69" cy="72" r="7" fill="${skin}"/>
+    <circle cx="131" cy="72" r="7" fill="${skin}"/>
+    ${faceSVG()}
+  </g>`;
+}
+
+function faceSVG(){
+  const eye = '#2b2350';
+  let eyes = `<circle cx="88" cy="70" r="4.2" fill="${eye}"/><circle cx="112" cy="70" r="4.2" fill="${eye}"/>
+              <circle cx="89.5" cy="68.5" r="1.4" fill="#fff"/><circle cx="113.5" cy="68.5" r="1.4" fill="#fff"/>`;
+  let mouth = '';
+  let extra = '';
+  if(state.face === 'smile'){
+    mouth = `<path d="M91 84 Q100 92 109 84" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    extra = `<circle cx="78" cy="80" r="5" fill="#ff9eb5" opacity=".5"/><circle cx="122" cy="80" r="5" fill="#ff9eb5" opacity=".5"/>`;
+  } else if(state.face === 'happy'){
+    eyes = `<path d="M82 72 Q88 64 94 72" stroke="${eye}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <path d="M106 72 Q112 64 118 72" stroke="${eye}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+    mouth = `<path d="M90 82 Q100 96 110 82 Z" fill="#c0392b" stroke="#c0392b" stroke-width="2" stroke-linejoin="round"/>`;
+    extra = `<circle cx="76" cy="80" r="6" fill="#ff9eb5" opacity=".55"/><circle cx="124" cy="80" r="6" fill="#ff9eb5" opacity=".55"/>`;
+  } else if(state.face === 'cool'){
+    eyes = `<rect x="80" y="66" width="16" height="9" rx="3" fill="#22304a"/>
+            <rect x="104" y="66" width="16" height="9" rx="3" fill="#22304a"/>
+            <rect x="94" y="68" width="12" height="4" fill="#22304a"/>`;
+    mouth = `<path d="M92 86 Q100 82 108 86" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  } else if(state.face === 'love'){
+    eyes = `<path d="M88 62 c-4 -4 -10 -1 -10 4 c0 4 10 10 10 10 c0 0 10 -6 10 -10 c0 -5 -6 -8 -10 -4 Z" fill="#e5405e" transform="translate(-8,2) scale(0.85)"/>
+            <path d="M88 62 c-4 -4 -10 -1 -10 4 c0 4 10 10 10 10 c0 0 10 -6 10 -10 c0 -5 -6 -8 -10 -4 Z" fill="#e5405e" transform="translate(16,2) scale(0.85)"/>`;
+    mouth = `<path d="M92 84 Q100 92 108 84" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<g>${eyes}${mouth}${extra}</g>`;
+}
+
+/* ---------------- 发型 ---------------- */
+function hairSVG(){
+  const c = state.hairColor;
+  if(state.hair === 'none') return '';
+  if(state.hair === 'short')
+    return `<path d="M66 66 Q66 30 100 30 Q134 30 134 66 Q134 50 120 48 Q100 58 80 48 Q66 50 66 66 Z" fill="${c}"/>`;
+  if(state.hair === 'long')
+    return `<path d="M64 70 Q64 28 100 28 Q136 28 136 70 L136 130 Q126 120 124 90 L124 60 Q100 74 76 60 L76 90 Q74 120 64 130 Z" fill="${c}"/>`;
+  if(state.hair === 'ponytail')
+    return `<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${c}"/>
+            <circle cx="140" cy="66" r="16" fill="${c}"/>
+            <path d="M138 78 Q160 110 146 140 Q136 110 130 86 Z" fill="${c}"/>`;
+  if(state.hair === 'curly')
+    return `<g fill="${c}">
+      <circle cx="72" cy="52" r="16"/><circle cx="90" cy="40" r="16"/><circle cx="110" cy="40" r="16"/>
+      <circle cx="128" cy="52" r="16"/><circle cx="66" cy="70" r="14"/><circle cx="134" cy="70" r="14"/>
+    </g>`;
+  if(state.hair === 'bun')
+    return `<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${c}"/>
+            <circle cx="100" cy="22" r="15" fill="${c}"/>`;
+  return '';
+}
+
+/* ============================================================
+   3) 服装（200x420 坐标，覆盖身体）
+   ============================================================ */
+const TOP = {
+  tshirt:{name:'T恤', seasons:['spring','summer','autumn'], draw:c=>`
+    <path d="M78 110 Q100 124 122 110 L130 118 L130 206 Q130 216 120 216 L80 216 Q70 216 70 206 L70 118 Z" fill="${c}"/>
+    <rect x="49" y="116" width="23" height="40" rx="11" fill="${c}"/>
+    <rect x="128" y="116" width="23" height="40" rx="11" fill="${c}"/>`},
+  sweater:{name:'毛衣', seasons:['autumn','winter'], draw:c=>`
+    <path d="M78 110 Q100 122 122 110 L132 118 L132 220 L68 220 L68 118 Z" fill="${c}"/>
+    <rect x="47" y="116" width="23" height="104" rx="11" fill="${c}"/>
+    <rect x="130" y="116" width="23" height="104" rx="11" fill="${c}"/>
+    <line x1="70" y1="130" x2="130" y2="130" stroke="rgba(0,0,0,.08)" stroke-width="3"/>`},
+  jacket:{name:'外套', seasons:['autumn','winter'], draw:c=>`
+    <path d="M78 110 Q100 122 122 110 L134 120 L134 224 L66 224 L66 120 Z" fill="${c}"/>
+    <rect x="45" y="116" width="23" height="106" rx="11" fill="${c}"/>
+    <rect x="132" y="116" width="23" height="106" rx="11" fill="${c}"/>
+    <path d="M86 110 L100 150 L114 110" fill="rgba(255,255,255,.5)"/>
+    <line x1="100" y1="120" x2="100" y2="222" stroke="rgba(0,0,0,.2)" stroke-width="3" stroke-dasharray="5 5"/>`},
+  hoodie:{name:'卫衣', seasons:['autumn','winter'], draw:c=>`
+    <path d="M64 120 Q60 78 100 78 Q140 78 136 120 Q120 104 100 104 Q80 104 64 120 Z" fill="${c}" opacity=".85"/>
+    <path d="M78 110 Q100 122 122 110 L132 118 L132 220 L68 220 L68 118 Z" fill="${c}"/>
+    <rect x="47" y="116" width="23" height="104" rx="11" fill="${c}"/>
+    <rect x="130" y="116" width="23" height="104" rx="11" fill="${c}"/>
+    <path d="M92 108 L92 140 M108 108 L108 140" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`},
+  dress:{name:'连衣裙', seasons:['spring','summer'], draw:c=>`
+    <path d="M78 110 Q100 122 122 110 L130 118 L128 180 Q156 250 142 300 Q100 322 58 300 Q44 250 72 180 L70 118 Z" fill="${c}"/>
+    <rect x="49" y="116" width="23" height="36" rx="11" fill="${c}"/>
+    <rect x="128" y="116" width="23" height="36" rx="11" fill="${c}"/>
+    <line x1="100" y1="150" x2="100" y2="300" stroke="rgba(255,255,255,.35)" stroke-width="3"/>`},
+  raincoat:{name:'雨衣', seasons:['spring','autumn'], draw:c=>`
+    <path d="M78 108 Q100 122 122 108 L134 118 L138 230 L62 230 L66 118 Z" fill="${c}"/>
+    <rect x="45" y="116" width="23" height="108" rx="11" fill="${c}"/>
+    <rect x="132" y="116" width="23" height="108" rx="11" fill="${c}"/>
+    <circle cx="100" cy="132" r="4" fill="#fff"/><circle cx="100" cy="160" r="4" fill="#fff"/><circle cx="100" cy="188" r="4" fill="#fff"/>`},
+};
+
+const BOTTOM = {
+  jeans:{name:'牛仔裤', seasons:['autumn','winter','spring'], draw:c=>`
+    <path d="M70 198 Q100 208 130 198 L126 300 L110 300 L102 232 L98 232 L90 300 L74 300 Z" fill="${c}"/>
+    <line x1="100" y1="204" x2="100" y2="228" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`},
+  shorts:{name:'短裤', seasons:['summer','spring'], draw:c=>`
+    <path d="M70 198 Q100 208 130 198 L128 244 L108 244 L104 224 L96 224 L92 244 L72 244 Z" fill="${c}"/>`},
+  longpants:{name:'长裤', seasons:['autumn','winter'], draw:c=>`
+    <path d="M70 198 Q100 208 130 198 L128 344 L108 344 L100 230 L100 230 L92 344 L72 344 Z" fill="${c}"/>`},
+  skirt:{name:'半身裙', seasons:['spring','summer'], draw:c=>`
+    <path d="M70 198 Q100 208 130 198 L148 292 Q100 312 52 292 Z" fill="${c}"/>
+    <line x1="70" y1="212" x2="130" y2="212" stroke="rgba(0,0,0,.12)" stroke-width="3"/>`},
+  leggings:{name:'打底裤', seasons:['autumn','winter'], draw:c=>`
+    <path d="M72 200 Q100 210 128 200 L120 348 L106 348 L100 240 L94 348 L80 348 Z" fill="${c}"/>`},
+};
+
+const SHOES = {
+  sneakers:{name:'运动鞋', seasons:['spring','summer','autumn'], draw:c=>`
+    <rect x="74" y="334" width="32" height="20" rx="9" fill="${c}"/>
+    <rect x="94" y="334" width="32" height="20" rx="9" fill="${c}"/>
+    <rect x="74" y="348" width="32" height="7" rx="3" fill="#fff"/>
+    <rect x="94" y="348" width="32" height="7" rx="3" fill="#fff"/>`},
+  boots:{name:'靴子', seasons:['autumn','winter'], draw:c=>`
+    <rect x="72" y="292" width="34" height="60" rx="10" fill="${c}"/>
+    <rect x="94" y="292" width="34" height="60" rx="10" fill="${c}"/>
+    <rect x="72" y="292" width="34" height="10" rx="5" fill="rgba(255,255,255,.35)"/>
+    <rect x="94" y="292" width="34" height="10" rx="5" fill="rgba(255,255,255,.35)"/>`},
+  sandals:{name:'凉鞋', seasons:['summer'], draw:c=>`
+    <rect x="74" y="344" width="32" height="10" rx="5" fill="${c}"/>
+    <rect x="94" y="344" width="32" height="10" rx="5" fill="${c}"/>
+    <path d="M78 344 L92 330 L96 344 M102 344 L116 330 L120 344" stroke="${c}" stroke-width="5" fill="none"/>`},
+  slippers:{name:'拖鞋', seasons:['summer','spring'], draw:c=>`
+    <ellipse cx="90" cy="348" rx="18" ry="10" fill="${c}"/>
+    <ellipse cx="110" cy="348" rx="18" ry="10" fill="${c}"/>
+    <path d="M82 344 Q90 336 98 344 M102 344 Q110 336 118 344" stroke="rgba(0,0,0,.25)" stroke-width="4" fill="none"/>`},
+  dresshoes:{name:'小皮鞋', seasons:['spring','autumn','winter'], draw:c=>`
+    <path d="M74 330 Q74 352 90 354 L106 354 Q108 340 100 330 Z" fill="${c}"/>
+    <path d="M94 330 Q94 352 110 354 L126 354 Q128 340 120 330 Z" fill="${c}"/>`},
+};
+
+const SOCKS = {
+  short:{name:'短袜', seasons:['spring','summer','autumn'], draw:c=>`
+    <rect x="82" y="318" width="19" height="28" rx="6" fill="${c}"/>
+    <rect x="99" y="318" width="19" height="28" rx="6" fill="${c}"/>
+    <rect x="82" y="318" width="19" height="7" rx="3" fill="rgba(0,0,0,.12)"/>
+    <rect x="99" y="318" width="19" height="7" rx="3" fill="rgba(0,0,0,.12)"/>`},
+  knee:{name:'长袜', seasons:['autumn','winter'], draw:c=>`
+    <rect x="81" y="262" width="21" height="86" rx="8" fill="${c}"/>
+    <rect x="98" y="262" width="21" height="86" rx="8" fill="${c}"/>
+    <rect x="81" y="262" width="21" height="10" rx="5" fill="rgba(0,0,0,.12)"/>
+    <rect x="98" y="262" width="21" height="10" rx="5" fill="rgba(0,0,0,.12)"/>`},
+  tights:{name:'连裤袜', seasons:['autumn','winter'], draw:c=>`
+    <path d="M70 200 Q100 210 130 200 L126 348 L106 348 L100 240 L94 348 L74 348 Z" fill="${c}" opacity=".85"/>`},
+};
+
+const HEADWEAR = {
+  cap:{name:'棒球帽', seasons:['spring','summer','autumn'], draw:c=>`
+    <path d="M66 60 Q100 18 134 60 L134 66 L66 66 Z" fill="${c}"/>
+    <path d="M60 66 Q100 58 140 66 L152 76 Q100 84 48 76 Z" fill="${c}" opacity=".92"/>`},
+  beanie:{name:'毛线帽', seasons:['winter','autumn'], draw:c=>`
+    <path d="M68 58 Q100 14 132 58 L132 66 L68 66 Z" fill="${c}"/>
+    <rect x="64" y="56" width="72" height="13" rx="6" fill="${c}"/>
+    <circle cx="100" cy="16" r="8" fill="${c}"/>`},
+  crown:{name:'皇冠', seasons:['spring','summer','autumn','winter'], draw:c=>`
+    <path d="M70 58 L80 28 L90 50 L100 22 L110 50 L120 28 L130 58 Z" fill="${c}" stroke="#e0a21f" stroke-width="2"/>
+    <circle cx="80" cy="30" r="3.5" fill="#fff"/><circle cx="100" cy="24" r="3.5" fill="#fff"/><circle cx="120" cy="30" r="3.5" fill="#fff"/>`},
+  bow:{name:'蝴蝶结', seasons:['spring','summer','autumn','winter'], draw:c=>`
+    <path d="M100 42 L76 30 L76 54 Z" fill="${c}"/>
+    <path d="M100 42 L124 30 L124 54 Z" fill="${c}"/>
+    <circle cx="100" cy="42" r="8" fill="${c}" stroke="rgba(255,255,255,.6)" stroke-width="2"/>`},
+  strawhat:{name:'草帽', seasons:['summer','spring'], draw:c=>`
+    <ellipse cx="100" cy="60" rx="62" ry="15" fill="${c}"/>
+    <ellipse cx="100" cy="58" rx="62" ry="13" fill="rgba(0,0,0,.08)"/>
+    <path d="M70 58 Q100 16 130 58 Z" fill="${c}"/>
+    <rect x="70" y="52" width="60" height="8" rx="4" fill="#e5405e"/>`},
+  bunny:{name:'兔耳', seasons:['spring','summer','autumn','winter'], draw:c=>`
+    <ellipse cx="86" cy="16" rx="10" ry="28" fill="${c}"/>
+    <ellipse cx="114" cy="16" rx="10" ry="28" fill="${c}"/>
+    <ellipse cx="86" cy="18" rx="5" ry="18" fill="#ffb6cf"/>
+    <ellipse cx="114" cy="18" rx="5" ry="18" fill="#ffb6cf"/>`},
+};
+
+const ACCESSORY = {
+  glasses:{name:'眼镜', seasons:['spring','summer','autumn','winter'], draw:c=>`
+    <circle cx="88" cy="70" r="13" fill="none" stroke="${c}" stroke-width="4"/>
+    <circle cx="112" cy="70" r="13" fill="none" stroke="${c}" stroke-width="4"/>
+    <line x1="101" y1="70" x2="99" y2="70" stroke="${c}" stroke-width="4"/>
+    <line x1="75" y1="68" x2="66" y2="66" stroke="${c}" stroke-width="4"/>
+    <line x1="125" y1="68" x2="134" y2="66" stroke="${c}" stroke-width="4"/>`},
+  scarf:{name:'围巾', seasons:['autumn','winter'], draw:c=>`
+    <path d="M78 106 Q100 122 122 106 L126 126 Q100 138 74 126 Z" fill="${c}"/>
+    <rect x="98" y="126" width="18" height="60" rx="6" fill="${c}"/>
+    <rect x="98" y="180" width="18" height="10" rx="4" fill="rgba(0,0,0,.15)"/>`},
+  tie:{name:'领带', seasons:['spring','summer','autumn','winter'], draw:c=>`
+    <path d="M100 118 L110 132 L106 156 L94 156 L90 132 Z" fill="${c}"/>
+    <path d="M94 156 L106 156 L102 196 L98 196 Z" fill="${c}"/>`},
+  backpack:{name:'背包', seasons:['spring','summer','autumn','winter'], draw:c=>`
+    <rect x="60" y="128" width="26" height="80" rx="10" fill="${c}"/>
+    <rect x="114" y="128" width="26" height="80" rx="10" fill="${c}"/>
+    <rect x="62" y="150" width="22" height="34" rx="6" fill="rgba(255,255,255,.4)"/>
+    <rect x="116" y="150" width="22" height="34" rx="6" fill="rgba(255,255,255,.4)"/>`},
+  mask:{name:'口罩', seasons:['spring','summer','autumn','winter'], draw:c=>`
+    <path d="M80 78 Q100 96 120 78 L122 92 Q100 108 78 92 Z" fill="${c}"/>
+    <line x1="80" y1="80" x2="68" y2="74" stroke="${c}" stroke-width="3"/>
+    <line x1="120" y1="80" x2="132" y2="74" stroke="${c}" stroke-width="3"/>`},
+};
+
+/* ============================================================
+   4) 宠物与贴纸（100x100 坐标，可拖拽）
+   ============================================================ */
+const PETS = {
+  cat:{name:'猫咪', draw:c=>`
+    <ellipse cx="50" cy="66" rx="30" ry="24" fill="${c}"/>
+    <circle cx="50" cy="36" r="24" fill="${c}"/>
+    <path d="M30 20 L24 2 L44 14 Z" fill="${c}"/><path d="M70 20 L76 2 L56 14 Z" fill="${c}"/>
+    <path d="M32 18 L29 8 L41 15 Z" fill="#ffb6cf"/><path d="M68 18 L71 8 L59 15 Z" fill="#ffb6cf"/>
+    <circle cx="41" cy="36" r="3.4" fill="#222"/><circle cx="59" cy="36" r="3.4" fill="#222"/>
+    <path d="M50 44 l-4 4 h8 Z" fill="#ff8fb1"/>
+    <path d="M46 50 Q50 54 54 50" stroke="#222" stroke-width="2" fill="none"/>
+    <path d="M22 34 L36 38 M22 42 L36 42 M78 34 L64 38 M78 42 L64 42" stroke="#222" stroke-width="1.6"/>
+    <path d="M82 74 Q98 66 96 50" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/>`},
+  dog:{name:'小狗', draw:c=>`
+    <ellipse cx="50" cy="68" rx="30" ry="22" fill="${c}"/>
+    <circle cx="50" cy="38" r="24" fill="${c}"/>
+    <ellipse cx="26" cy="40" rx="9" ry="17" fill="${c}"/><ellipse cx="74" cy="40" rx="9" ry="17" fill="${c}"/>
+    <ellipse cx="50" cy="50" rx="14" ry="11" fill="#f7e3cf"/>
+    <circle cx="42" cy="36" r="3.4" fill="#222"/><circle cx="58" cy="36" r="3.4" fill="#222"/>
+    <ellipse cx="50" cy="47" rx="5" ry="4" fill="#333"/>
+    <path d="M44 54 Q50 60 56 54" stroke="#333" stroke-width="2" fill="none"/>
+    <rect x="88" y="60" width="10" height="20" rx="5" fill="${c}"/>`},
+  rabbit:{name:'兔子', draw:c=>`
+    <ellipse cx="50" cy="70" rx="28" ry="22" fill="${c}"/>
+    <circle cx="50" cy="42" r="22" fill="${c}"/>
+    <ellipse cx="38" cy="14" rx="8" ry="22" fill="${c}"/><ellipse cx="62" cy="14" rx="8" ry="22" fill="${c}"/>
+    <ellipse cx="38" cy="16" rx="4" ry="15" fill="#ffb6cf"/><ellipse cx="62" cy="16" rx="4" ry="15" fill="#ffb6cf"/>
+    <circle cx="42" cy="42" r="3.2" fill="#222"/><circle cx="58" cy="42" r="3.2" fill="#222"/>
+    <path d="M50 50 l-3 3 h6 Z" fill="#ff8fb1"/>
+    <path d="M46 55 Q50 59 54 55" stroke="#222" stroke-width="2" fill="none"/>
+    <circle cx="86" cy="74" r="8" fill="#fff"/>`},
+  bird:{name:'小鸟', draw:c=>`
+    <ellipse cx="50" cy="60" rx="26" ry="24" fill="${c}"/>
+    <circle cx="50" cy="34" r="20" fill="${c}"/>
+    <path d="M50 34 L74 30 L50 40 Z" fill="#f7a325"/>
+    <circle cx="46" cy="30" r="3.4" fill="#222"/><circle cx="58" cy="30" r="3.4" fill="#222"/>
+    <path d="M36 60 Q20 52 24 40 Q36 50 40 60 Z" fill="rgba(0,0,0,.15)"/>
+    <path d="M44 84 L40 96 M56 84 L60 96" stroke="#f7a325" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="50" cy="58" r="8" fill="rgba(255,255,255,.35)"/>`},
+  panda:{name:'熊猫', draw:c=>`
+    <ellipse cx="50" cy="68" rx="30" ry="24" fill="#fff"/>
+    <circle cx="50" cy="38" r="24" fill="#fff"/>
+    <circle cx="30" cy="20" r="9" fill="#222"/><circle cx="70" cy="20" r="9" fill="#222"/>
+    <ellipse cx="41" cy="36" rx="8" ry="10" fill="#222"/><ellipse cx="59" cy="36" rx="8" ry="10" fill="#222"/>
+    <circle cx="41" cy="36" r="3.2" fill="#fff"/><circle cx="59" cy="36" r="3.2" fill="#fff"/>
+    <ellipse cx="50" cy="48" rx="5" ry="4" fill="#222"/>
+    <path d="M22 70 Q10 60 14 46" stroke="#222" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M78 70 Q90 60 86 46" stroke="#222" stroke-width="8" fill="none" stroke-linecap="round"/>`},
+  bear:{name:'小熊', draw:c=>`
+    <ellipse cx="50" cy="68" rx="30" ry="24" fill="${c}"/>
+    <circle cx="50" cy="38" r="24" fill="${c}"/>
+    <circle cx="30" cy="20" r="11" fill="${c}"/><circle cx="70" cy="20" r="11" fill="${c}"/>
+    <circle cx="30" cy="20" r="6" fill="#f7d9bd"/><circle cx="70" cy="20" r="6" fill="#f7d9bd"/>
+    <circle cx="42" cy="36" r="3.4" fill="#222"/><circle cx="58" cy="36" r="3.4" fill="#222"/>
+    <ellipse cx="50" cy="48" rx="13" ry="10" fill="#f7d9bd"/>
+    <ellipse cx="50" cy="45" rx="4.5" ry="3.5" fill="#333"/>
+    <path d="M45 52 Q50 58 55 52" stroke="#333" stroke-width="2" fill="none"/>`},
+};
+
+const STICKER_GROUPS = {
+  pet: { name:'宠物', items: PETS },
+  extra: { name:'装饰', items:{
+    balloon:{name:'气球', draw:c=>`<ellipse cx="50" cy="40" rx="26" ry="30" fill="${c}"/>
+      <path d="M50 70 l-6 -8 h12 Z" fill="${c}"/>
+      <path d="M50 70 Q54 84 46 96" stroke="#9aa" stroke-width="2" fill="none"/>`},
+    star:{name:'星星', draw:c=>`<path d="M50 8 L62 38 L94 38 L68 57 L78 90 L50 70 L22 90 L32 57 L6 38 L38 38 Z" fill="${c}" stroke="rgba(0,0,0,.1)" stroke-width="2"/>`},
+    heart:{name:'爱心', draw:c=>`<path d="M50 88 C-10 46 18 4 50 34 C82 4 110 46 50 88 Z" fill="${c}"/>`},
+    flower:{name:'小花', draw:c=>`<g><circle cx="50" cy="24" r="16" fill="${c}"/><circle cx="76" cy="50" r="16" fill="${c}"/>
+      <circle cx="50" cy="76" r="16" fill="${c}"/><circle cx="24" cy="50" r="16" fill="${c}"/>
+      <circle cx="50" cy="50" r="13" fill="#ffe066"/></g>`},
+    cloud:{name:'云朵', draw:c=>`<g fill="${c}"><circle cx="34" cy="60" r="22"/><circle cx="62" cy="52" r="28"/><circle cx="86" cy="64" r="18"/><rect x="30" y="60" width="60" height="22" rx="11"/></g>`},
+    rainbow:{name:'彩虹', draw:c=>`<g fill="none" stroke-width="10">
+      <path d="M12 84 A38 38 0 0 1 88 84" stroke="#ff5a5a"/>
+      <path d="M22 84 A28 28 0 0 1 78 84" stroke="#ffb03a"/>
+      <path d="M32 84 A18 18 0 0 1 68 84" stroke="#ffe066"/>
+      <path d="M42 84 A8 8 0 0 1 58 84" stroke="#6bbf59"/></g>`},
+  }}
+};
+
+/* ============================================================
+   5) 渲染
+   ============================================================ */
+function renderScene(){
+  $('#sceneLayer').innerHTML = SCENES[state.scene].svg;
+}
+
+function renderCharacter(){
+  const s = 1.62, w = 200*s, h = 420*s;
+  const x = (720 - w)/2, y = 300 - 60;
+  const bottom = state.worn.bottom;
+  const topItem = state.worn.top;
+  const isDress = topItem === 'dress';
+  const parts = [`<g transform="translate(${x},${y}) scale(${s})">`];
+  parts.push(bodySVG());
+  parts.push(hairSVG());
+  // 图层顺序：袜子 -> 鞋 -> 裤子 -> 上衣 -> 头饰 -> 配饰
+  if(state.worn.socks !== 'none' && SOCKS[state.worn.socks] && !isDress)
+    parts.push(SOCKS[state.worn.socks].draw(state.colors.socks));
+  if(state.worn.shoes !== 'none' && SHOES[state.worn.shoes])
+    parts.push(SHOES[state.worn.shoes].draw(state.colors.shoes));
+  if(!isDress && bottom !== 'none' && BOTTOM[bottom])
+    parts.push(BOTTOM[bottom].draw(state.colors.bottom));
+  if(topItem !== 'none' && TOP[topItem])
+    parts.push(TOP[topItem].draw(state.colors.top));
+  if(state.worn.headwear !== 'none' && HEADWEAR[state.worn.headwear])
+    parts.push(HEADWEAR[state.worn.headwear].draw(state.colors.headwear));
+  if(state.worn.accessory !== 'none' && ACCESSORY[state.worn.accessory])
+    parts.push(ACCESSORY[state.worn.accessory].draw(state.colors.accessory));
+  parts.push('</g>');
+  $('#charLayer').innerHTML = parts.join('');
+}
+
+function renderStickers(){
+  const layer = $('#stickerLayer');
+  layer.innerHTML = state.stickers.map(st=>{
+    const def = STICKER_GROUPS[st.kind]?.items[st.kind2];
+    if(!def) return '';
+    const cx = 50, cy = 55;
+    const sx = st.flip ? -1 : 1;
+    const transform = `translate(${st.x},${st.y}) scale(${st.s*sx},${st.s})`;
+    return `<g class="sticker" data-uid="${st.uid}" transform="${transform}"
+              style="cursor:grab">
+      <g transform="translate(${-cx},${-cy})">${def.draw(st.color)}</g>
+    </g>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderScene();
+  renderCharacter();
+  renderStickers();
+  updateStickerCtl();
+}
+
+/* ============================================================
+   6) 左侧面板构建
+   ============================================================ */
+function sceneThumb(key){
+  // 用一个小 svg 展示场景（缩放 viewBox 顶部区域）
+  return `<svg viewBox="0 0 720 620" preserveAspectRatio="xMidYMid slice">${SCENES[key].svg}</svg>`;
+}
+function buildScenes(){
+  const g = $('#sceneGrid');
+  g.innerHTML = Object.keys(SCENES).map(k=>`
+    <div class="chip ${state.scene===k?'active':''}" data-scene="${k}">
+      <div class="thumb">${sceneThumb(k)}</div>
+      <div class="cap">${SCENES[k].name}</div>
+    </div>`).join('');
+  g.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{
+    state.scene = el.dataset.scene; buildScenes(); renderScene();
+  });
+}
+
+function buildChars(){
+  const presets = [
+    {name:'男孩', skin:'#f2c9a0', hair:'short', hc:'#3a2a20'},
+    {name:'女孩', skin:'#f7d9bd', hair:'long', hc:'#7a4a1e'},
+    {name:'宝宝', skin:'#f7d9bd', hair:'curly', hc:'#c9922f'},
+    {name:'元气', skin:'#e0a878', hair:'ponytail', hc:'#1c1c1c'},
+    {name:'时尚', skin:'#c98a5c', hair:'bun', hc:'#d6455b'},
+    {name:'酷盖', skin:'#9c6b43', hair:'none', hc:'#1c1c1c'},
+  ];
+  const g = $('#charGrid');
+  g.innerHTML = presets.map((p,i)=>`
+    <div class="chip small" data-i="${i}">
+      <div class="thumb"><svg viewBox="60 25 80 80">
+        <ellipse cx="100" cy="70" rx="34" ry="38" fill="${p.skin}"/>
+        <circle cx="88" cy="70" r="4.5" fill="#2b2350"/><circle cx="112" cy="70" r="4.5" fill="#2b2350"/>
+        <path d="M91 84 Q100 92 109 84" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${p.hair==='long'?`<path d="M64 70 Q64 28 100 28 Q136 28 136 70 L136 112 Q126 100 124 80 L124 60 Q100 74 76 60 L76 80 Q74 100 64 112 Z" fill="${p.hc}"/>`:''}
+        ${p.hair==='short'?`<path d="M66 66 Q66 30 100 30 Q134 30 134 66 Q134 50 120 48 Q100 58 80 48 Q66 50 66 66 Z" fill="${p.hc}"/>`:''}
+        ${p.hair==='curly'?`<g fill="${p.hc}"><circle cx="72" cy="52" r="16"/><circle cx="90" cy="40" r="16"/><circle cx="110" cy="40" r="16"/><circle cx="128" cy="52" r="16"/></g>`:''}
+        ${p.hair==='ponytail'?`<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${p.hc}"/><circle cx="140" cy="66" r="14" fill="${p.hc}"/>`:''}
+        ${p.hair==='bun'?`<path d="M66 64 Q66 30 100 30 Q134 30 134 64 Q134 48 118 46 Q100 56 82 46 Q66 48 66 64 Z" fill="${p.hc}"/><circle cx="100" cy="24" r="14" fill="${p.hc}"/>`:''}
+      </svg></div>
+      <div class="cap">${p.name}</div>
+    </div>`).join('');
+  g.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{
+    const p = presets[el.dataset.i];
+    Object.assign(state, {skin:p.skin, hair:p.hair, hairColor:p.hc});
+    buildChars(); buildSkin(); buildHair(); buildHairColor(); renderCharacter();
+  });
+}
+
+function buildSkin(){
+  $('#skinRow').innerHTML = SKINS.map(c=>
+    `<div class="sw ${state.skin===c?'active':''}" style="background:${c}" data-c="${c}"></div>`).join('');
+  $('#skinRow').querySelectorAll('.sw').forEach(el=>el.onclick=()=>{state.skin=el.dataset.c; buildSkin(); renderCharacter();});
+}
+function buildHair(){
+  const opts = [['short','短发'],['long','长发'],['ponytail','马尾'],['curly','卷发'],['bun','丸子头'],['none','光头']];
+  $('#hairRow').innerHTML = opts.map(([v,n])=>
+    `<div class="tab ${state.hair===v?'active':''}" data-v="${v}">${n}</div>`).join('');
+  $('#hairRow').querySelectorAll('.tab').forEach(el=>el.onclick=()=>{state.hair=el.dataset.v; buildHair(); renderCharacter();});
+}
+function buildHairColor(){
+  $('#hairColorRow').innerHTML = HAIRCOLORS.map(c=>
+    `<div class="sw ${state.hairColor===c?'active':''}" style="background:${c}" data-c="${c}"></div>`).join('');
+  $('#hairColorRow').querySelectorAll('.sw').forEach(el=>el.onclick=()=>{state.hairColor=el.dataset.c; buildHairColor(); renderCharacter();});
+}
+function buildFace(){
+  const opts = [['smile','微笑'],['happy','开心'],['cool','酷'],['love','花痴']];
+  $('#faceRow').innerHTML = opts.map(([v,n])=>
+    `<div class="tab ${state.face===v?'active':''}" data-v="${v}">${n}</div>`).join('');
+  $('#faceRow').querySelectorAll('.tab').forEach(el=>el.onclick=()=>{state.face=el.dataset.v; buildFace(); renderCharacter();});
+}
+
+function buildTabs(){
+  const cats = [['top','上衣'],['bottom','裤子/裙'],['shoes','鞋子'],['socks','袜子'],['headwear','头饰'],['accessory','配饰'],['pet','宠物'],['extra','装饰']];
+  $('#catTabs').innerHTML = cats.map(([v,n])=>
+    `<div class="tab ${state.tab===v?'active':''}" data-v="${v}">${n}</div>`).join('');
+  $('#catTabs').querySelectorAll('.tab').forEach(el=>el.onclick=()=>{
+    state.tab = el.dataset.v; buildTabs(); buildSeasons(); buildColors(); buildItems();
+  });
+}
+
+function buildSeasons(){
+  const row = $('#seasonRow');
+  const clothable = ['top','bottom','shoes','socks','headwear','accessory'].includes(state.tab);
+  row.style.display = clothable ? 'flex' : 'none';
+  if(!clothable) return;
+  const list = [['all','全部'],['spring','春'],['summer','夏'],['autumn','秋'],['winter','冬']];
+  row.innerHTML = list.map(([v,n])=>
+    `<div class="season ${state.season===v?'active':''}" data-v="${v}">${n}</div>`).join('');
+  row.querySelectorAll('.season').forEach(el=>el.onclick=()=>{state.season=el.dataset.v; buildSeasons(); buildItems();});
+}
+
+function currentItems(){
+  if(state.tab==='top') return TOP;
+  if(state.tab==='bottom') return BOTTOM;
+  if(state.tab==='shoes') return SHOES;
+  if(state.tab==='socks') return SOCKS;
+  if(state.tab==='headwear') return HEADWEAR;
+  if(state.tab==='accessory') return ACCESSORY;
+  if(state.tab==='pet') return PETS;
+  if(state.tab==='extra') return STICKER_GROUPS.extra.items;
+  return {};
+}
+function isWardrobe(){ return ['top','bottom','shoes','socks','headwear','accessory'].includes(state.tab); }
+
+function buildColors(){
+  const row = $('#colorRow'), label = $('#colorLabel');
+  const useColor = isWardrobe() || state.tab==='pet' || state.tab==='extra';
+  row.style.display = useColor ? 'flex' : 'none';
+  label.style.display = useColor ? 'block' : 'none';
+  if(!useColor) return;
+  const cur = state.tab==='pet'||state.tab==='extra' ? state.colors.petExtra : state.colors[state.tab];
+  row.innerHTML = PALETTE.map(c=>
+    `<div class="sw ${cur===c?'active':''}" style="background:${c}" data-c="${c}"></div>`).join('');
+  row.querySelectorAll('.sw').forEach(el=>el.onclick=()=>{
+    if(state.tab==='pet'||state.tab==='extra'){ state.colors.petExtra = el.dataset.c; }
+    else { state.colors[state.tab] = el.dataset.c; }
+    buildColors(); renderCharacter();
+  });
+}
+
+function buildItems(){
+  const grid = $('#itemGrid');
+  const items = currentItems();
+  const keys = Object.keys(items);
+  let html = '';
+  if(isWardrobe()){
+    html += `<div class="chip small ${state.worn[state.tab]==='none'?'active':''}" data-none="1">
+      <div class="thumb" style="display:flex;align-items:center;justify-content:center;background:#f6f4ff;font-size:26px">∅</div>
+      <div class="cap">不穿</div></div>`;
+  }
+  html += keys.map(k=>{
+    const it = items[k];
+    const dis = (isWardrobe() && state.season!=='all' && it.seasons && !it.seasons.includes(state.season));
+    const active = isWardrobe() ? state.worn[state.tab]===k : false;
+    return `<div class="chip small ${active?'active':''}" data-k="${k}" style="${dis?'opacity:.28;pointer-events:none':''}">
+      <div class="thumb" style="display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+          ${previewFor(state.tab, k, it)}
+        </svg>
+      </div>
+      <div class="cap">${it.name}</div>
+    </div>`;
+  }).join('');
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{
+    if(el.dataset.none){ state.worn[state.tab]='none'; }
+    else if(isWardrobe()){ state.worn[state.tab]=el.dataset.k; }
+    else { addSticker(state.tab, el.dataset.k); }
+    buildItems(); renderAll();
+  });
+}
+
+const PREVIEW_VB = {
+  top:'40 95 120 140', bottom:'45 190 110 170', shoes:'58 282 84 84',
+  socks:'62 252 76 112', headwear:'30 0 140 100', accessory:'45 40 110 175'
+};
+function previewFor(tab, key, it){
+  // 衣柜项：用人物坐标系缩放取景
+  if(isWardrobe()){
+    const c = state.colors[tab] || '#888';
+    const vb = PREVIEW_VB[tab] || '20 0 160 320';
+    return `<svg viewBox="${vb}" x="0" y="0" width="100" height="100">${it.draw(c)}</svg>`;
+  }
+  return it.draw(state.colors.petExtra || '#f0a');
+}
+
+/* ============================================================
+   7) 贴纸拖拽 / 缩放 / 翻转
+   ============================================================ */
+let uidSeq = 1;
+function addSticker(kind, kind2){
+  state.stickers.push({
+    uid: 's'+(uidSeq++), kind, kind2,
+    x: 360 + (Math.random()*160-80),
+    y: 640 + (Math.random()*120-60),
+    s: kind==='pet' ? 1.6 : 1.4,
+    flip:false, color: state.colors.petExtra || '#f0a'
+  });
+  selectSticker(state.stickers[state.stickers.length-1].uid);
+}
+
+function selectSticker(uid){
+  state.selected = uid;
+  updateStickerCtl();
+}
+
+function updateStickerCtl(){
+  $('#stickerCtl').classList.toggle('show', !!state.selected);
+}
+
+function toSvgPoint(evt){
+  const pt = board.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  return pt.matrixTransform(board.getScreenCTM().inverse());
+}
+
+let drag = null;
+board.addEventListener('pointerdown', e=>{
+  const g = e.target.closest('.sticker');
+  if(!g) { state.selected = null; updateStickerCtl(); return; }
+  const uid = g.dataset.uid;
+  const st = state.stickers.find(s=>s.uid===uid);
+  if(!st) return;
+  selectSticker(uid);
+  const p = toSvgPoint(e);
+  drag = { uid, dx: st.x - p.x, dy: st.y - p.y };
+  g.style.cursor = 'grabbing';
+  board.setPointerCapture(e.pointerId);
+});
+board.addEventListener('pointermove', e=>{
+  if(!drag) return;
+  const p = toSvgPoint(e);
+  const st = state.stickers.find(s=>s.uid===drag.uid);
+  if(!st) return;
+  st.x = p.x + drag.dx; st.y = p.y + drag.dy;
+  renderStickers();
+  const g = board.querySelector(`.sticker[data-uid="${st.uid}"]`);
+  if(g) g.style.cursor = 'grabbing';
+});
+board.addEventListener('pointerup', ()=>{ drag=null; });
+board.addEventListener('pointercancel', ()=>{ drag=null; });
+
+$('#stBigger').onclick = ()=>{ const s=sel(); if(s){ s.s=Math.min(5, s.s+0.15); renderStickers(); } };
+$('#stSmaller').onclick = ()=>{ const s=sel(); if(s){ s.s=Math.max(0.4, s.s-0.15); renderStickers(); } };
+$('#stFlip').onclick = ()=>{ const s=sel(); if(s){ s.flip=!s.flip; renderStickers(); } };
+$('#stDel').onclick = ()=>{ if(!state.selected) return; state.stickers = state.stickers.filter(s=>s.uid!==state.selected); state.selected=null; renderStickers(); updateStickerCtl(); };
+function sel(){ return state.stickers.find(s=>s.uid===state.selected); }
+
+/* ============================================================
+   8) 操作按钮
+   ============================================================ */
+$('#btnReset').onclick = ()=>{
+  state.stickers = []; state.selected = null;
+  state.worn = { top:'tshirt', bottom:'jeans', shoes:'sneakers', socks:'none', headwear:'none', accessory:'none' };
+  renderAll(); buildItems(); toast('已重置');
+};
+$('#btnClearSt').onclick = ()=>{ state.stickers=[]; state.selected=null; renderStickers(); updateStickerCtl(); toast('已清除贴纸'); };
+
+$('#btnRandom').onclick = ()=>{
+  const rand = a=>a[Math.floor(Math.random()*a.length)];
+  state.scene = rand(Object.keys(SCENES));
+  state.skin = rand(SKINS);
+  state.hair = rand(['short','long','ponytail','curly','bun']);
+  state.hairColor = rand(HAIRCOLORS);
+  state.face = rand(['smile','happy','cool','love']);
+  state.worn.top = rand(['tshirt','sweater','jacket','hoodie','dress','raincoat']);
+  state.worn.bottom = rand(['jeans','shorts','longpants','skirt','leggings']);
+  state.worn.shoes = rand(['sneakers','boots','sandals','slippers','dresshoes']);
+  state.worn.socks = rand(['none','short','knee']);
+  state.worn.headwear = rand(['none','cap','beanie','crown','bow','strawhat','bunny']);
+  state.worn.accessory = rand(['none','glasses','scarf','tie','backpack','mask']);
+  state.colors = { top:rand(PALETTE), bottom:rand(PALETTE), shoes:rand(PALETTE), socks:'#ffffff', headwear:rand(PALETTE), accessory:rand(PALETTE), petExtra:rand(PALETTE) };
+  state.stickers = [];
+  const n = Math.random()<0.7 ? 1 : 2;
+  for(let i=0;i<n;i++) addSticker('pet', rand(Object.keys(PETS)));
+  if(Math.random()<0.5) addSticker('extra', rand(Object.keys(STICKER_GROUPS.extra.items)));
+  state.selected=null;
+  buildScenes(); buildChars(); buildSkin(); buildHair(); buildHairColor(); buildFace();
+  buildItems(); buildColors(); renderAll();
+  toast('随机搭配完成 🎲');
+};
+
+function doDownload(){
+  const clone = board.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+  const data = new XMLSerializer().serializeToString(clone);
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data);
+  const img = new Image();
+  img.onload = ()=>{
+    const canvas = document.createElement('canvas');
+    canvas.width = 720*2; canvas.height = 960*2;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const a = document.createElement('a');
+    a.download = '我的场景贴纸.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    toast('图片已保存 ✅');
+  };
+  img.onerror = ()=>{ toast('导出失败，请重试'); };
+  img.src = url;
+}
+$('#btnDownload').onclick = doDownload;
+$('#btnDownload2').onclick = doDownload;
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+/* ---------------- 启动 ---------------- */
+buildScenes();
+buildChars();
+buildSkin();
+buildHair();
+buildHairColor();
+buildFace();
+buildTabs();
+buildSeasons();
+buildColors();
+buildItems();
+renderAll();
+</script>
+</body>
+</html>
