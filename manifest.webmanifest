@@ -1,0 +1,19 @@
+{
+  "name": "场景贴纸工坊",
+  "short_name": "贴纸工坊",
+  "description": "可定制场景贴纸的应用：选择场景与人物，搭配四季服装、宠物与装饰，一键导出图片。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#7c5cff",
+  "background_color": "#f4f1ff",
+  "categories": ["entertainment", "kids", "graphics"],
+  "icons": [
+    { "src": "./icons/favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
