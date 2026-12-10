@@ -1,5 +1,5 @@
 /* 场景贴纸工坊 Service Worker —— 离线可用 */
-const CACHE = 'sticker-studio-v2';
+const CACHE = 'sticker-studio-v3';
 const ASSETS = [
   './',
   './index.html',
